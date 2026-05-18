@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Natural Cleaning — Manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{
+  --bg:#f7f6f3;
+  --surface:#ffffff;
+  --surface-2:#f2f1ee;
+  --surface-3:#eae9e5;
+  --sidebar:#18181b;
+  --sidebar-hover:rgba(255,255,255,.07);
+  --sidebar-active:rgba(255,255,255,.12);
+  --text:#18181b;
+  --text-2:#52525b;
+  --text-3:#a1a1aa;
+  --border:#e4e4e7;
+  --border-2:#d4d4d8;
+  --blue:#2563eb;
+  --blue-light:#eff6ff;
+  --blue-mid:#dbeafe;
+  --green:#16a34a;
+  --green-light:#f0fdf4;
+  --green-mid:#dcfce7;
+  --red:#dc2626;
+  --red-light:#fef2f2;
+  --red-mid:#fee2e2;
+  --amber:#d97706;
+  --amber-light:#fffbeb;
+  --amber-mid:#fef3c7;
+  --purple:#7c3aed;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shadow:0 4px 12px rgba(0,0,0,.06),0 2px 4px rgba(0,0,0,.04);
+  --shadow-md:0 8px 24px rgba(0,0,0,.08),0 4px 8px rgba(0,0,0,.04);
+  --shadow-lg:0 16px 48px rgba(0,0,0,.1),0 8px 16px rgba(0,0,0,.06);
+  --radius-sm:6px;
+  --radius:10px;
+  --radius-lg:14px;
+  --radius-xl:18px;
+  --font:'DM Sans',system-ui,sans-serif;
+  --font-mono:'DM Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font);
+  font-size:14px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+
+/* ── LAYOUT ── */
+.shell{display:grid;grid-template-columns:224px 1fr;min-height:100vh}
+main{overflow:auto;background:var(--bg)}
+
+/* ── SIDEBAR ── */
+aside{
+  background:var(--sidebar);
+  display:flex;flex-direction:column;
+  padding:0;
+  position:sticky;top:0;height:100vh;
+  border-right:1px solid rgba(255,255,255,.06);
+}
+.brand{
+  display:flex;align-items:center;gap:11px;
+  padding:22px 18px 20px;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.logo{
+  width:34px;height:34px;border-radius:9px;
+  background:linear-gradient(135deg,#2563eb,#7c3aed);
+  display:grid;place-items:center;
+  font-size:13px;font-weight:600;color:white;letter-spacing:-.02em;
+  flex-shrink:0;
+}
+.brand-text h1{font-size:13px;font-weight:600;color:#fff;letter-spacing:-.01em;line-height:1.2}
+.brand-text small{font-size:11px;color:rgba(255,255,255,.35);letter-spacing:.01em}
+.nav{padding:10px 10px;flex:1;display:flex;flex-direction:column;gap:2px}
+.nav-section-label{
+  font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;
+  color:rgba(255,255,255,.25);padding:14px 8px 6px;
+}
+.nav button{
+  width:100%;border:0;background:transparent;
+  color:rgba(255,255,255,.5);
+  padding:8px 10px;border-radius:var(--radius-sm);
+  text-align:left;font-weight:400;font-size:13px;
+  cursor:pointer;display:flex;align-items:center;gap:9px;
+  font-family:var(--font);transition:all .15s;
+  letter-spacing:-.01em;
+}
+.nav button:hover{background:var(--sidebar-hover);color:rgba(255,255,255,.8)}
+.nav button.active{background:var(--sidebar-active);color:#fff;font-weight:500}
+.nav-icon{
+  width:18px;height:18px;display:flex;align-items:center;justify-content:center;
+  font-size:14px;opacity:.7;flex-shrink:0;
+}
+.nav button.active .nav-icon{opacity:1}
+.sidebar-footer{
+  padding:14px 18px;border-top:1px solid rgba(255,255,255,.06);
+  font-size:11px;color:rgba(255,255,255,.25);
+}
+
+/* ── PAGE WRAPPER ── */
+.page{display:none}.page.active{display:block}
+.page-wrap{padding:32px 36px;max-width:1280px}
+.page-header{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  gap:20px;margin-bottom:28px;
+}
+.page-title{font-size:22px;font-weight:600;letter-spacing:-.03em;color:var(--text);line-height:1.2}
+.page-sub{font-size:13px;color:var(--text-3);margin-top:3px;font-weight:400}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* ── BUTTONS ── */
+button,.btn{
+  border:1px solid var(--border-2);
+  background:var(--surface);
+  color:var(--text);
+  border-radius:var(--radius-sm);
+  padding:7px 13px;
+  font-weight:500;font-size:13px;
+  cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--font);
+  transition:all .15s;
+  letter-spacing:-.01em;
+  text-decoration:none;
+  line-height:1.4;
+  box-shadow:var(--shadow-sm);
+}
+button:hover,.btn:hover{background:var(--surface-2);border-color:var(--border-2)}
+button:active{transform:scale(.98)}
+.btn-primary{background:var(--blue);color:#fff;border-color:transparent;box-shadow:0 1px 3px rgba(37,99,235,.3)}
+.btn-primary:hover{background:#1d4ed8;border-color:transparent}
+.btn-danger{background:var(--red-light);color:var(--red);border-color:#fecaca}
+.btn-danger:hover{background:#fee2e2}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-ghost{background:transparent;border-color:transparent;box-shadow:none;color:var(--text-2)}
+.btn-ghost:hover{background:var(--surface-2);border-color:var(--border)}
+
+/* ── CARDS ── */
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  padding:20px;
+  box-shadow:var(--shadow-sm);
+}
+.card-header{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:16px;padding-bottom:14px;
+  border-bottom:1px solid var(--border);
+}
+.card-title{font-size:14px;font-weight:600;color:var(--text);letter-spacing:-.01em}
+.card-sub{font-size:12px;color:var(--text-3);margin-top:2px}
+
+/* ── FORM ELEMENTS ── */
+input,select,textarea{
+  width:100%;
+  border:1px solid var(--border-2);
+  background:var(--surface);
+  border-radius:var(--radius-sm);
+  padding:8px 11px;
+  font:inherit;color:var(--text);
+  font-size:13px;
+  outline:none;
+  transition:border-color .15s,box-shadow .15s;
+  line-height:1.4;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(37,99,235,.12);
+}
+label{
+  display:block;font-size:12px;font-weight:500;
+  color:var(--text-2);margin-bottom:5px;
+}
+textarea{min-height:80px;resize:vertical}
+.form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.span2{grid-column:span 2}.span3{grid-column:span 3}.span4{grid-column:span 4}
+
+/* ── TABLES ── */
+table{width:100%;border-collapse:collapse}
+th{
+  font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--text-3);padding:10px 12px;
+  border-bottom:1px solid var(--border);text-align:left;
+}
+td{padding:11px 12px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr:hover td{background:var(--bg)}
+.td-name{font-weight:500;color:var(--text)}
+.td-sub{font-size:11px;color:var(--text-3);margin-top:2px}
+
+/* ── PILLS / BADGES ── */
+.pill{
+  display:inline-flex;align-items:center;
+  padding:3px 8px;border-radius:99px;
+  font-size:11px;font-weight:500;
+  letter-spacing:.01em;
+}
+.pill-green{background:var(--green-mid);color:#15803d}
+.pill-blue{background:var(--blue-mid);color:#1d4ed8}
+.pill-amber{background:var(--amber-mid);color:#92400e}
+.pill-red{background:var(--red-mid);color:#b91c1c}
+.pill-gray{background:var(--surface-3);color:var(--text-2)}
+.pill-purple{background:#ede9fe;color:#6d28d9}
+/* legacy compat */
+.pill.green{background:var(--green-mid);color:#15803d}
+.pill.blue{background:var(--blue-mid);color:#1d4ed8}
+.pill.orange{background:var(--amber-mid);color:#92400e}
+.pill.red{background:var(--red-mid);color:#b91c1c}
+.pill.purple{background:#ede9fe;color:#6d28d9}
+
+/* ── TOOLBAR (filter row) ── */
+.toolbar{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;margin-bottom:16px;align-items:end}
+
+/* ── CALENDAR ── */
+.calendar-head,.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.calendar-head div{text-align:center;font-size:11px;font-weight:500;color:var(--text-3);padding:6px;text-transform:uppercase;letter-spacing:.05em}
+.day{
+  min-height:110px;background:var(--surface);
+  border:1px solid var(--border);border-radius:var(--radius);
+  padding:8px;
+}
+.day.out{opacity:.4}
+.day-num{font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:5px}
+.job-chip{
+  background:var(--blue-light);border-left:2px solid var(--blue);
+  border-radius:4px;padding:4px 6px;font-size:11px;
+  margin-bottom:4px;cursor:pointer;line-height:1.3;color:var(--blue);
+  font-weight:500;
+}
+.job-chip.pending{background:var(--amber-light);border-left-color:var(--amber);color:var(--amber)}
+
+/* ── MODALS ── */
+.modal{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.45);
+  backdrop-filter:blur(4px);
+  z-index:100;align-items:center;justify-content:center;padding:20px;
+}
+.modal.open{display:flex}
+.modal-box{
+  width:min(980px,100%);max-height:92vh;overflow:auto;
+  background:var(--surface);
+  border-radius:var(--radius-xl);
+  border:1px solid var(--border);
+  box-shadow:var(--shadow-lg);
+  padding:24px;
+}
+.modal-head{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border);
+}
+.modal-head h3{font-size:16px;font-weight:600;letter-spacing:-.02em}
+
+/* ── ALERTS / NOTICES ── */
+.notice{
+  padding:11px 14px;border-radius:var(--radius-sm);
+  background:var(--green-light);color:#15803d;
+  border:1px solid #bbf7d0;font-size:13px;font-weight:500;
+  margin-bottom:14px;
+}
+.warning{
+  background:var(--amber-light);color:#92400e;
+  border:1px solid #fde68a;
+  padding:11px 14px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;
+  margin-bottom:14px;
+}
+.empty-state{
+  text-align:center;padding:40px 20px;color:var(--text-3);font-size:13px;
+}
+
+/* ── MISC UTIL ── */
+.small{font-size:12px;color:var(--text-3)}
+.muted{color:var(--text-3)}
+.right{text-align:right}
+.mono{font-family:var(--font-mono);font-size:13px}
+.client-name{font-weight:500;color:var(--text)}
+canvas{width:100%!important;display:block}
+.grid{display:grid;gap:16px}
+.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+
+
+/* ── AUTOCOMPLETE ── */
+.autocomplete{position:relative}
+.suggestions{
+  position:absolute;z-index:80;left:0;right:0;top:calc(100% + 4px);
+  background:var(--surface);border:1px solid var(--border-2);
+  border-radius:var(--radius);box-shadow:var(--shadow-md);
+  max-height:240px;overflow:auto;display:none;padding:4px;
+}
+.suggestions.open{display:block}
+.suggestion-item{
+  padding:9px 11px;border-radius:var(--radius-sm);cursor:pointer;
+  display:flex;justify-content:space-between;gap:12px;align-items:flex-start;
+}
+.suggestion-item:hover{background:var(--bg)}
+.suggestion-title{font-weight:500;font-size:13px}
+.suggestion-sub{font-size:11px;color:var(--text-3);margin-top:1px}
+
+/* ── INVOICE ── */
+.invoice-preview{
+  background:white;border-radius:var(--radius);
+  border:1px solid var(--border);padding:28px;max-width:760px;margin:auto;
+}
+.invoice-head{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid var(--text);padding-bottom:16px;margin-bottom:20px}
+.invoice-brand{font-size:22px;font-weight:700;letter-spacing:-.04em}
+.invoice-title{font-size:28px;font-weight:700;letter-spacing:-.05em;text-align:right}
+.invoice-total{font-size:26px;font-weight:700}
+.invoice-table th{background:var(--bg)}
+
+/* ── CONSULTANT CARDS ── */
+.consultant-card{
+  border-radius:var(--radius);background:var(--surface);
+  border:1px solid var(--border);padding:14px;margin-bottom:10px;
+  border-left:3px solid var(--blue);
+}
+.consultant-card.high{border-left-color:var(--red)}
+.consultant-card.medium{border-left-color:var(--amber)}
+.consultant-card.good{border-left-color:var(--green)}
+.consultant-card h4{font-size:13px;font-weight:600;margin-bottom:4px;color:var(--text)}
+.consultant-card p{font-size:12px;color:var(--text-2);line-height:1.5;margin-top:3px}
+
+/* ── KPI (financial page) ── */
+.kpi{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:18px;
+  position:relative;overflow:hidden;
+}
+.kpi .label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3);font-weight:500}
+.kpi .value{font-size:26px;font-weight:600;letter-spacing:-.04em;margin-top:8px;color:var(--text)}
+.kpi .hint{font-size:11px;color:var(--text-3);margin-top:5px}
+.kpi.green .value{color:var(--green)}
+.kpi.red .value{color:var(--red)}
+.kpi.orange .value{color:var(--amber)}
+.kpi.blue .value{color:var(--blue)}
+.kpi.purple .value{color:var(--purple)}
+
+/* ── FINANCIAL CHARTS (legacy canvas bars) ── */
+.saas-combo-chart{
+  height:200px;display:flex;align-items:end;gap:12px;
+  background:var(--bg);border-radius:var(--radius);
+  border:1px solid var(--border);padding:16px 16px 32px;
+  position:relative;overflow:hidden;
+}
+.saas-combo-chart:before{
+  content:"";position:absolute;inset:16px;
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 40px,var(--border) 41px);
+  pointer-events:none;opacity:.5;
+}
+.saas-combo-group{flex:1;display:flex;align-items:end;justify-content:center;gap:4px;height:100%;position:relative;z-index:2}
+.saas-combo-bar{width:38%;min-width:10px;border-radius:3px 3px 0 0;transition:.2s ease}
+.saas-combo-bar.revenue{background:var(--blue)}
+.saas-combo-bar.expense{background:var(--amber)}
+.saas-combo-bar:hover{opacity:.8}
+.saas-chart{height:160px;display:flex;align-items:end;gap:8px;background:var(--bg);border-radius:var(--radius);border:1px solid var(--border);padding:12px 12px 28px;position:relative;overflow:hidden}
+.saas-bar{flex:1;min-width:16px;border-radius:3px 3px 0 0;background:var(--green);transition:.2s ease}
+.saas-bar:hover{opacity:.8}
+.saas-chart-labels{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}
+.saas-chart-label{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px;text-align:center}
+.saas-chart-label b{display:block;font-size:12px;color:var(--text)}
+.saas-chart-label span{font-size:11px;color:var(--text-3)}
+.saas-chart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.saas-chart-head h3{font-size:14px;font-weight:600;margin:0}
+.saas-chart-head span{font-size:12px;color:var(--text-3)}
+.saas-donut{width:180px;height:180px;border-radius:50%;margin:12px auto;background:conic-gradient(var(--blue) 0 42%,var(--purple) 42% 68%,var(--green) 68% 86%,var(--border-2) 86% 100%);position:relative}
+.saas-donut:after{content:"Mix";position:absolute;inset:38px;border-radius:50%;background:white;display:grid;place-items:center;color:var(--text-3);font-size:11px;font-weight:500}
+.saas-health{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.saas-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--border);color:var(--text-2);font-size:11px;font-weight:500}
+.saas-breakdown-list{display:grid;gap:8px;margin-top:10px}
+.breakdown-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.breakdown-bar{height:6px;background:var(--surface-3);border-radius:99px;overflow:hidden;margin-top:5px}
+.breakdown-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--purple))}
+.expense-index{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.expense-index .mini{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px}
+.mini .mini-label{font-size:11px;color:var(--text-3);font-weight:500;text-transform:uppercase;letter-spacing:.05em}
+.mini .mini-value{font-size:22px;font-weight:600;letter-spacing:-.04em;margin-top:5px;color:var(--text)}
+
+/* ── DASHBOARD SPECIFIC ── */
+.dash-stack{display:grid;gap:14px}
+.health-banner{
+  padding:12px 16px;border-radius:var(--radius);
+  font-size:14px;font-weight:500;letter-spacing:-.01em;
+  border:1px solid transparent;
+  display:flex;align-items:center;gap:8px;
+}
+.health-banner.green{background:var(--green-light);color:#15803d;border-color:#bbf7d0}
+.health-banner.yellow{background:var(--amber-light);color:#92400e;border-color:#fde68a}
+.health-banner.red{background:var(--red-light);color:#b91c1c;border-color:#fecaca}
+.kpi-section-label{
+  font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.07em;
+  color:var(--text-3);margin-bottom:10px;display:flex;align-items:center;gap:8px;
+}
+.kpi-section-label:after{content:"";flex:1;height:1px;background:var(--border)}
+.dash-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dash-kpi-grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dash-kpi-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:16px;
+  transition:box-shadow .15s;
+}
+.dash-kpi-card:hover{box-shadow:var(--shadow)}
+.dash-kpi-card.cost-card{background:var(--surface-2)}
+.dash-kpi-label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3)}
+.dash-kpi-value{font-size:24px;font-weight:600;letter-spacing:-.04em;margin-top:7px;color:var(--text);line-height:1}
+.dash-kpi-hint{font-size:11px;color:var(--text-3);margin-top:5px}
+.dash-kpi-trend{
+  display:inline-flex;align-items:center;gap:4px;
+  margin-top:8px;padding:3px 8px;border-radius:99px;
+  font-size:11px;font-weight:500;background:var(--surface-3);color:var(--text-2);
+}
+.dash-kpi-trend.up{background:var(--green-mid);color:#15803d}
+.dash-kpi-trend.down{background:var(--red-mid);color:#b91c1c}
+.dash-kpi-trend.warn{background:var(--amber-mid);color:#92400e}
+.dash-two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dash-three-col{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:14px}
+.dash-breakdown-row{
+  display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;
+  padding:8px 0;border-bottom:1px solid var(--border);
+}
+.dash-breakdown-row:last-child{border-bottom:0}
+.dash-breakdown-row b{font-size:13px;color:var(--text)}
+.dash-progress{height:5px;background:var(--surface-3);border-radius:99px;overflow:hidden;margin-top:5px}
+.dash-progress-fill{height:100%;border-radius:99px;background:var(--blue)}
+.dash-today-item,.risk-client-item{
+  display:grid;grid-template-columns:1fr auto;gap:10px;
+  padding:10px 0;border-bottom:1px solid var(--border);align-items:center;
+}
+.dash-today-item:last-child,.risk-client-item:last-child{border-bottom:0;padding-bottom:0}
+.dash-chart-wrap{height:220px;position:relative}
+.risk-days.red{color:var(--red);font-weight:600}
+.risk-days.orange{color:var(--amber);font-weight:600}
+.financial-alert{
+  border-radius:var(--radius);background:var(--surface);
+  border:1px solid var(--border);padding:12px 14px;
+  margin-bottom:8px;border-left:3px solid var(--blue);
+}
+.financial-alert.high{border-left-color:var(--red)}
+.financial-alert.medium{border-left-color:var(--amber)}
+.financial-alert.good{border-left-color:var(--green)}
+.financial-alert h4{font-size:13px;font-weight:600;margin-bottom:3px;color:var(--text)}
+.financial-alert p{font-size:12px;color:var(--text-2);line-height:1.5;margin-top:2px}
+
+/* ── PRINT ── */
+@media print{
+  body *{visibility:hidden}
+  #invoicePrintArea,#invoicePrintArea *{visibility:visible}
+  #invoicePrintArea{position:absolute;left:0;top:0;width:100%}
+  aside,.page-header,.actions,.modal-head button{display:none!important}
+  .modal{position:static;display:block;background:white;backdrop-filter:none}
+  .modal-box{box-shadow:none;border:0;max-height:none}
+}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1100px){
+  .shell{grid-template-columns:1fr}
+  aside{height:auto;position:relative;flex-direction:row;flex-wrap:wrap}
+  .brand{border-bottom:0;border-right:1px solid rgba(255,255,255,.06)}
+  .nav{flex-direction:row;flex-wrap:wrap;gap:4px;padding:8px}
+  .nav-section-label{display:none}
+  .page-wrap{padding:20px}
+  .grid-4,.grid-3,.grid-2,.form-grid,.toolbar{grid-template-columns:1fr}
+  .dash-kpi-grid,.dash-kpi-grid-3,.dash-two-col,.dash-three-col{grid-template-columns:1fr 1fr}
+  .span2,.span3,.span4{grid-column:span 1}
+  .calendar,.calendar-head{grid-template-columns:1fr}
+  .invoice-head{flex-direction:column}
+}
+@media(max-width:640px){
+  .dash-kpi-grid,.dash-kpi-grid-3,.dash-two-col,.dash-three-col{grid-template-columns:1fr}
+}
+
+</style>
+</head>
+<body>
+<div class="shell">
+<aside>
+  <div class="brand">
+    <div class="logo">NC</div>
+    <div class="brand-text">
+      <h1>Natural Cleaning</h1>
+      <small>Manager Pro</small>
+    </div>
+  </div>
+  <div class="nav">
+    <span class="nav-section-label">Principal</span>
+    <button class="active" onclick="go('dashboard',this)">
+      <span class="nav-icon">◈</span> Dashboard
+    </button>
+    <button onclick="go('clients',this)">
+      <span class="nav-icon">◌</span> Clients
+    </button>
+    <button onclick="go('jobs',this)">
+      <span class="nav-icon">▦</span> Jobs
+    </button>
+    <button onclick="go('schedule',this)">
+      <span class="nav-icon">◇</span> Schedule
+    </button>
+    <span class="nav-section-label">Financeiro</span>
+    <button onclick="go('financial',this)">
+      <span class="nav-icon">$</span> Financial
+    </button>
+    <button onclick="go('invoices',this)">
+      <span class="nav-icon">▱</span> Invoices
+    </button>
+    <button onclick="go('reports',this)">
+      <span class="nav-icon">△</span> Reports
+    </button>
+    <span class="nav-section-label">Sistema</span>
+    <button onclick="go('settings',this)">
+      <span class="nav-icon">⚙</span> Settings
+    </button>
+  </div>
+  <div class="sidebar-footer">v10.0 · Natural Cleaning</div>
+</aside>
+
+<main>
+
+<!-- ══════════ DASHBOARD ══════════ -->
+<section id="dashboard" class="page active">
+<div class="page-wrap">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Dashboard</div>
+      <div class="page-sub">Visão executiva — saúde financeira e operacional</div>
+    </div>
+    <div class="actions">
+      <select id="dashMonth" onchange="renderAll()" style="width:150px"></select>
+      <button class="btn-primary" onclick="openJob()">+ New Job</button>
+    </div>
+  </div>
+
+  <div class="dash-stack">
+    <div id="dashHealthBanner" class="health-banner green">Carregando...</div>
+
+    <div>
+      <div class="kpi-section-label">Caixa do mês</div>
+      <div id="dashCashKpis" class="dash-kpi-grid"></div>
+    </div>
+
+    <div>
+      <div class="kpi-section-label">Custos do mês</div>
+      <div id="dashCostKpis" class="dash-kpi-grid-3"></div>
+    </div>
+
+    <div class="dash-two-col">
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Agenda de hoje</div></div>
+        </div>
+        <div id="dashTodaySchedule"></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Cobranças vencidas</div><div class="card-sub">Jobs executados e não pagos</div></div>
+        </div>
+        <div id="dashOverdueList"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div><div class="card-title">Receita · Custos · Lucro</div><div class="card-sub">Por semana — mês selecionado</div></div>
+        <div class="saas-health">
+          <span class="saas-chip">■ Receita</span>
+          <span class="saas-chip">■ Custos</span>
+          <span class="saas-chip">— Lucro</span>
+          <span class="saas-chip">· · Meta 30%</span>
+        </div>
+      </div>
+      <div class="dash-chart-wrap">
+        <canvas id="dashRevenueCostChart"></canvas>
+      </div>
+    </div>
+
+    <div class="dash-two-col">
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Despesas por categoria</div></div>
+        </div>
+        <div id="dashExpenseBreakdown"></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Clientes em risco</div><div class="card-sub">Recorrentes sem limpeza há 28+ dias</div></div>
+        </div>
+        <div id="dashRiskClients"></div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ══════════ CLIENTS ══════════ -->
+<section id="clients" class="page">
+<div class="page-wrap">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Clients</div>
+      <div class="page-sub">CRM — clientes, histórico e próxima limpeza</div>
+    </div>
+    <button class="btn-primary" onclick="openClient()">+ Add Client</button>
+  </div>
+  <div class="card">
+    <div class="toolbar">
+      <input id="clientSearch" placeholder="Search by name, phone, address…" oninput="renderClients()">
+      <select id="clientStatusFilter" onchange="renderClients()">
+        <option value="">All status</option>
+        <option>Active</option><option>Recurring</option><option>Lead</option><option>Inactive</option>
+      </select>
+      <select id="clientTypeFilter" onchange="renderClients()">
+        <option value="">All types</option>
+        <option value="own">Próprio</option><option value="commission">Comissão</option><option value="pass">Repasse</option>
+      </select>
+      <button onclick="renderClients()">Filter</button>
+    </div>
+    <table>
+      <thead><tr><th>Client</th><th>Contact</th><th>Home</th><th>Type</th><th>Default</th><th>Last / Next</th><th>Actions</th></tr></thead>
+      <tbody id="clientsBody"></tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- ══════════ JOBS ══════════ -->
+<section id="jobs" class="page">
+<div class="page-wrap">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Jobs</div>
+      <div class="page-sub">Operação diária — pagamentos, lucro e invoices</div>
+    </div>
+    <button class="btn-primary" onclick="openJob()">+ Add Job</button>
+  </div>
+  <div class="card">
+    <div class="toolbar">
+      <input id="jobSearch" placeholder="Search job, client, service…" oninput="renderJobs()">
+      <select id="jobPaidFilter" onchange="renderJobs()">
+        <option value="">All payments</option><option value="Paid">Paid</option><option value="Pending Payment">Pending Payment</option>
+      </select>
+      <select id="jobStatusFilter" onchange="renderJobs()">
+        <option value="">All status</option><option value="Scheduled">Scheduled</option><option value="Completed">Completed</option><option value="Cancelled">Cancelled</option>
+      </select>
+      <input id="jobMonthFilter" type="month" onchange="renderJobs()">
+    </div>
+    <table>
+      <thead><tr><th>Date</th><th>Client</th><th>Service</th><th>Revenue</th><th>Status</th><th>Labor</th><th>Profit</th><th>Actions</th></tr></thead>
+      <tbody id="jobsBody"></tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- ══════════ SCHEDULE ══════════ -->
+<section id="schedule" class="page">
+<div class="page-wrap">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Schedule</div>
+      <div class="page-sub">Calendário mensal com recorrência</div>
+    </div>
+    <div class="actions">
+      <button onclick="moveMonth(-1)">← Prev</button>
+      <button onclick="setTodayMonth()">Today</button>
+      <button onclick="moveMonth(1)">Next →</button>
+      <button class="btn-primary" onclick="openJob()">+ Job</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3 id="calendarTitle" style="font-size:16px;font-weight:600;margin-bottom:14px;letter-spacing:-.02em"></h3>
+    <div class="calendar-head">
+      <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+    </div>
+    <div id="calendarGrid" class="calendar" style="margin-top:6px"></div>
+  </div>
+</div>
+</section>
+
+<!-- ══════════ FINANCIAL ══════════ -->
+<section id="financial" class="page">
+<div class="page-wrap">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Financial Engine</div>
+      <div class="page-sub">Receita, custos, margem, recebíveis e forecast</div>
+    </div>
+    <div class="actions">
+      <input id="financeMonth" type="month" onchange="renderFinancial()" style="width:150px">
+      <button onclick="openExpenseType()">+ Expense Type</button>
+      <button class="btn-primary" onclick="openExpense()">+ Expense</button>
+      <button onclick="exportCSV()">Export CSV</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div style="font-size:15px;font-weight:600;letter-spacing:-.02em" id="financeDecisionTitle">Financial Intelligence</div>
+    <div style="font-size:13px;color:var(--text-2);margin-top:4px;line-height:1.6" id="financeDecisionText">Analisando receita, custos e margem…</div>
+  </div>
+
+  <div class="grid grid-4" id="financeKpis" style="margin-bottom:14px"></div>
+
+  <div class="grid grid-2" style="margin-bottom:14px">
+    <div class="card">
+      <div class="saas-chart-head"><h3>Revenue vs Costs</h3><span id="financeRevenueCostSummary">Weekly</span></div>
+      <div class="saas-combo-chart" id="financeRevenueCostChart"></div>
+      <div class="saas-health">
+        <span class="saas-chip">Blue: Revenue</span>
+        <span class="saas-chip">Amber: Costs</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="saas-chart-head"><h3>Cash Flow</h3><span id="financeCashFlowSummary">Received − costs</span></div>
+      <div class="saas-chart" id="financeCashFlowChart"></div>
+      <div class="saas-chart-labels" id="financeCashFlowLabels"></div>
+    </div>
+  </div>
+
+  <div class="grid grid-2" style="margin-bottom:14px">
+    <div class="card">
+      <div class="saas-chart-head"><h3>Expense Breakdown</h3><span id="financeExpenseSummary">By group</span></div>
+      <div class="saas-breakdown-list" id="financeExpenseBreakdown"></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Financial Consultant</div></div>
+      <div id="financeConsultant"></div>
+    </div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="card-header"><div class="card-title">Manual Expenses</div></div>
+      <table>
+        <thead><tr><th>Date</th><th>Type</th><th>Group</th><th>Description</th><th>Amount</th><th>Actions</th></tr></thead>
+        <tbody id="expensesBody"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Expense Types</div></div>
+      <div id="expenseTypesList"></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ══════════ INVOICES ══════════ -->
+<section id="invoices" class="page">
+<div class="page-wrap">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Invoices</div>
+      <div class="page-sub">Invoices profissionais a partir de jobs</div>
+    </div>
+    <button class="btn-primary" onclick="openInvoice()">+ Create Invoice</button>
+  </div>
+  <div class="card">
+    <table>
+      <thead><tr><th>Invoice #</th><th>Date</th><th>Client</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="invoicesBody"></tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- ══════════ REPORTS ══════════ -->
+<section id="reports" class="page">
+<div class="page-wrap">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Reports</div>
+      <div class="page-sub">Relatórios e consultor automático</div>
+    </div>
+    <button onclick="exportCSV()">Export Jobs CSV</button>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="toolbar">
+      <input id="reportMonth" type="month" onchange="renderReports()">
+      <select id="reportView" onchange="renderReports()">
+        <option value="all">All Reports</option>
+        <option value="financial">Financial</option>
+        <option value="clients">Clients</option>
+        <option value="operations">Operations</option>
+      </select>
+      <select id="reportRisk" onchange="renderReports()">
+        <option value="">All priorities</option>
+        <option value="high">High Attention</option>
+        <option value="medium">Medium</option>
+        <option value="good">Good</option>
+      </select>
+      <button onclick="renderReports()">Apply</button>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-header"><div class="card-title">Business Consultant</div></div>
+    <div id="businessConsultant"></div>
+  </div>
+  <div class="grid grid-2">
+    <div class="card report-block" data-report="clients">
+      <div class="card-header"><div class="card-title">Clientes sem limpeza há +4 semanas</div></div>
+      <div id="inactiveReport"></div>
+    </div>
+    <div class="card report-block" data-report="financial">
+      <div class="card-header"><div class="card-title">Pagamentos pendentes</div></div>
+      <div id="pendingReport"></div>
+    </div>
+    <div class="card report-block" data-report="clients">
+      <div class="card-header"><div class="card-title">Top clientes por receita</div></div>
+      <div id="topClientsReport"></div>
+    </div>
+    <div class="card report-block" data-report="operations">
+      <div class="card-header"><div class="card-title">Serviços mais lucrativos</div></div>
+      <div id="serviceProfitReport"></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ══════════ SETTINGS ══════════ -->
+<section id="settings" class="page">
+<div class="page-wrap">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Settings</div>
+      <div class="page-sub">Backup, regras comerciais e dados da empresa</div>
+    </div>
+  </div>
+  <div class="notice">Compatível com backups V7/V8/V9. Os novos campos são criados automaticamente ao importar.</div>
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="card-header"><div class="card-title">Backup</div></div>
+      <div class="actions">
+        <button class="btn-primary" onclick="downloadBackup()">Download Backup</button>
+        <label class="btn">Import Backup <input type="file" accept=".json" hidden onchange="importBackup(event)"></label>
+        <button class="btn-danger" onclick="resetData()">Reset Data</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Business Rules</div></div>
+      <div class="form-grid">
+        <div><label>Default Commission %</label><input id="settingCommission" type="number" step="0.01"></div>
+        <div><label>Suggested Mão de obra</label><input id="settingHelper" type="number" step="0.01"></div>
+        <div><label>Default Extra Price</label><input id="settingExtra" type="number" step="0.01"></div>
+        <div><label>Language / Idioma</label><select id="settingLanguage" onchange="saveBusinessSettings()"><option value="pt">Português</option><option value="en">English</option></select></div>
+        <div><label>&nbsp;</label><button class="btn-primary" onclick="saveBusinessSettings()">Save</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Invoice Business Info</div></div>
+      <div class="form-grid">
+        <div class="span2"><label>Business Name</label><input id="bizName"></div>
+        <div><label>Phone</label><input id="bizPhone"></div>
+        <div><label>Email</label><input id="bizEmail"></div>
+        <div class="span4"><label>Service Area / Address</label><input id="bizAddress"></div>
+        <div><label>&nbsp;</label><button class="btn-primary" onclick="saveBusinessSettings()">Save</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+</main>
+</div>
+
+<!-- ══════════ MODALS ══════════ -->
+<div class="modal" id="clientModal"><div class="modal-box">
+  <div class="modal-head"><h3 id="clientTitle">Client</h3><button onclick="closeModal('clientModal')">Close</button></div>
+  <form class="form-grid" onsubmit="saveClient(event)">
+    <input type="hidden" id="cId">
+    <div class="span2"><label>Name</label><input id="cName" required></div>
+    <div><label>Phone</label><input id="cPhone"></div>
+    <div><label>Status</label><select id="cStatus"><option value="Active">Active</option><option value="Recurring">Recurring</option><option value="Lead">Lead</option><option value="Inactive">Inactive</option></select></div>
+    <div class="span2"><label>Address</label><input id="cAddress"></div>
+    <div><label>Beds</label><input id="cBeds"></div>
+    <div><label>Baths</label><input id="cBaths"></div>
+    <div><label>Size</label><input id="cSize"></div>
+    <div><label>Frequency</label><select id="cFrequency"><option>One-time</option><option>Weekly</option><option>Bi-weekly</option><option>Monthly</option><option>Every 4 weeks</option><option>On-demand</option></select></div>
+    <div><label>Default Price</label><input id="cDefaultPrice" type="number" step="0.01"></div>
+    <div><label>Client Tag</label><select id="cClientType"><option value="own">Próprio</option><option value="commission">Comissão</option><option value="pass">Repasse</option></select></div>
+    <div><label>Source</label><input id="cSource"></div>
+    <div class="span4"><label>Notes</label><textarea id="cNotes"></textarea></div>
+    <div class="span4 actions"><button class="btn-primary" type="submit">Save Client</button></div>
+  </form>
+</div></div>
+
+<div class="modal" id="jobModal"><div class="modal-box">
+  <div class="modal-head"><h3 id="jobTitle">Job</h3><button onclick="closeModal('jobModal')">Close</button></div>
+  <form class="form-grid" onsubmit="saveJob(event)">
+    <input type="hidden" id="jId">
+    <div class="span2 autocomplete"><label>Client</label><input id="jClientSearch" placeholder="Search client…" autocomplete="off" oninput="searchJobClients()" onfocus="searchJobClients()"><input type="hidden" id="jClientId" required><div id="clientSuggestions" class="suggestions"></div></div>
+    <div><label>Date</label><input id="jDate" type="date" required></div>
+    <div><label>Time</label><input id="jTime" type="time"></div>
+    <div><label>Service</label><select id="jType"><option>Standard Cleaning</option><option>Deep Cleaning</option><option>Move-out Cleaning</option><option>Move-in Cleaning</option><option>Extra Service</option></select></div>
+    <div><label>Status</label><select id="jStatus"><option value="Scheduled">Scheduled</option><option value="Completed">Completed</option><option value="Cancelled">Cancelled</option></select></div>
+    <div><label>Price</label><input id="jPrice" type="number" step="0.01" oninput="syncCommissionPaidAmount()"></div>
+    <div><label>Revenue Model</label><select id="jRevenueModel" onchange="syncCommissionPaidAmount()"><option value="full">Full Revenue</option><option value="commission">Commission Only / Agency Discount</option><option value="pass">Pass-through / Company %</option></select></div>
+    <div><label>Commission %</label><input id="jCommission" type="number" step="0.01" oninput="syncCommissionPaidAmount()"></div>
+    <div><label>Payment</label><select id="jPaid"><option value="Pending Payment">Pending Payment</option><option value="Paid">Paid</option></select></div>
+    <div><label>Paid Amount</label><input id="jPaidAmount" type="number" step="0.01"></div>
+    <div><label>Tips</label><input id="jTips" type="number" step="0.01"></div>
+    <div><label>Mão de obra</label><input id="jHelperCost" type="number" step="0.01"><div class="td-sub">Full Revenue: manual · Commission/Pass-through: 0</div></div>
+    <div><label>Method</label><select id="jPaymentMethod"><option></option><option>Venmo</option><option>Zelle</option><option>Cash</option><option>Check</option><option>Card</option></select></div>
+    <div><label>Recurring</label><select id="jRecurring"><option value="">No</option><option value="weekly">Weekly</option><option value="biweekly">Bi-weekly</option><option value="monthly">Monthly</option><option value="fourweeks">Every 4 weeks</option></select></div>
+    <div><label>Repeat Until</label><input id="jRepeatUntil" type="date"></div>
+    <div class="span2"><label>Extras</label><input id="jExtras" placeholder="Inside oven, fridge, windows…"></div>
+    <div class="span2"><label>Notes</label><input id="jNotes"></div>
+    <div class="span4 actions">
+      <button class="btn-primary" type="submit">Save Job</button>
+      <button type="button" onclick="duplicateJobInForm()">Duplicate</button>
+      <button type="button" onclick="createInvoiceFromCurrentJob()">Create Invoice</button>
+      <button type="button" onclick="openGoogleCalendarFromForm()">Google Calendar</button>
+      <button type="button" class="btn-danger" id="deleteJobBtn" onclick="deleteJobFromModal()">Delete</button>
+    </div>
+  </form>
+</div></div>
+
+<div class="modal" id="expenseModal"><div class="modal-box">
+  <div class="modal-head"><h3>Manual Expense</h3><button onclick="closeModal('expenseModal')">Close</button></div>
+  <form class="form-grid" onsubmit="saveExpense(event)">
+    <input type="hidden" id="eId">
+    <div><label>Date</label><input id="eDate" type="date" required></div>
+    <div><label>Expense Type</label><select id="eType" required></select></div>
+    <div><label>Group</label><input id="eGroup" disabled></div>
+    <div><label>Amount</label><input id="eAmount" type="number" step="0.01" required></div>
+    <div class="span4"><label>Description</label><input id="eDescription"></div>
+    <div class="span4 actions">
+      <button class="btn-primary" type="submit">Save Expense</button>
+      <button type="button" onclick="openExpenseType()">+ Create Type</button>
+    </div>
+  </form>
+</div></div>
+
+<div class="modal" id="expenseTypeModal"><div class="modal-box">
+  <div class="modal-head"><h3>Create Expense Type</h3><button onclick="closeModal('expenseTypeModal')">Close</button></div>
+  <form class="form-grid" onsubmit="saveExpenseType(event)">
+    <div class="span2"><label>Type Name</label><input id="etName" placeholder="Bridge Toll, Cleaning Products, Parking…" required></div>
+    <div><label>Group</label><select id="etGroup"><option>Helper</option><option>Transportation</option><option>Supplies</option><option>Parking</option><option>Software</option><option>Office</option><option>Marketing</option><option>Other</option></select></div>
+    <div><label>Tax Deductible?</label><select id="etDeductible"><option value="true">Yes</option><option value="false">No</option></select></div>
+    <div class="span4 actions"><button class="btn-primary" type="submit">Save Type</button></div>
+  </form>
+</div></div>
+
+<div class="modal" id="invoiceModal"><div class="modal-box">
+  <div class="modal-head">
+    <h3 id="invoiceModalTitle">Invoice</h3>
+    <div class="actions">
+      <button onclick="printInvoice()">Print / PDF</button>
+      <button class="btn-primary" onclick="saveInvoiceFromForm()">Save Invoice</button>
+      <button onclick="closeModal('invoiceModal')">Close</button>
+    </div>
+  </div>
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="card-header"><div class="card-title">Invoice Details</div></div>
+      <div class="form-grid">
+        <input type="hidden" id="invId">
+        <div><label>Invoice #</label><input id="invNumber"></div>
+        <div><label>Date</label><input id="invDate" type="date"></div>
+        <div><label>Due Date</label><input id="invDueDate" type="date"></div>
+        <div><label>Status</label><select id="invStatus"><option>Draft</option><option>Sent</option><option>Paid</option><option>Overdue</option></select></div>
+        <div class="span2"><label>Client</label><select id="invClient" onchange="fillInvoiceClient()"></select></div>
+        <div><label>Payment Method</label><input id="invPayment" placeholder="Venmo, Zelle…"></div>
+        <div><label>Amount</label><input id="invAmount" type="number" step="0.01" oninput="renderInvoicePreview()"></div>
+        <div class="span4"><label>Description</label><input id="invDescription" oninput="renderInvoicePreview()"></div>
+        <div class="span4"><label>Notes</label><textarea id="invNotes" oninput="renderInvoicePreview()">Thank you for choosing Natural Cleaning.</textarea></div>
+      </div>
+    </div>
+    <div id="invoicePrintArea" class="invoice-preview"></div>
+  </div>
+</div></div>
+
+<script>
+const STORE_KEY='natural_cleaning_manager_v81_premium';
+let state=load();
+let calendarDate=new Date();
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function today(){return new Date().toISOString().slice(0,10)}
+function monthNow(){return today().slice(0,7)}
+function money(v){return '$'+(Number(v)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function load(){const raw=localStorage.getItem(STORE_KEY);if(raw){try{return migrate(JSON.parse(raw))}catch(e){}}return migrate({clients:[],jobs:[],expenses:[],expenseTypes:[],invoices:[],settings:{commission:25,helper:50,extra:50,language:'pt',bizName:'Natural Cleaning',bizPhone:'341-314-0504',bizEmail:'naturalcleaning.pro@gmail.com',bizAddress:'San Francisco Bay Area'}})}
+function persist(){localStorage.setItem(STORE_KEY,JSON.stringify(state));renderAll()}
+function migrate(data){
+  data.clients=(data.clients||[]).map(c=>({id:c.id||uid(),createdAt:c.createdAt||today(),name:c.name||'',phone:c.phone||'',address:c.address||'',beds:c.beds||'',baths:c.baths||'',size:c.size||'',frequency:c.frequency||'One-time',notes:c.notes||'',defaultPrice:Number(c.defaultPrice||c.priceDefault||0),clientType:c.clientType||((c.name||'').toLowerCase().includes('hugo')?'commission':'own'),status:c.status||(['Weekly','Bi-weekly','Monthly','Every 4 weeks'].includes(c.frequency)?'Recurring':'Active'),source:c.source||''}));
+  data.jobs=(data.jobs||[]).map(j=>({id:j.id||uid(),clientId:j.clientId||'',date:j.date||today(),time:j.time||'',type:j.type||'Standard Cleaning',status:['Completed','Concluído','Concluido','completed','concluído','concluido'].includes(j.status)?'Completed':(['Cancelled','Canceled','Cancelado','cancelled','cancelado'].includes(j.status)?'Cancelled':'Scheduled'),price:Number(j.price||0),revenueModel:j.revenueModel||'full',commissionPercent:Number(j.commissionPercent||25),paid:['Paid','Pago','paid','pago'].includes(j.paid)?'Paid':'Pending Payment',paidAmount:Number(j.paidAmount||0),tips:Number(j.tips||0),paymentMethod:j.paymentMethod||'',extras:Array.isArray(j.extras)?j.extras:[],helperId:j.helperId||'',helperCost:Number(j.helperCost||0),notes:j.notes||'',recurring:j.recurring||'',repeatUntil:j.repeatUntil||''}));
+  if(!data.expenseTypes||!data.expenseTypes.length){data.expenseTypes=[{id:uid(),name:'Helper Payment',group:'Helper',deductible:true},{id:uid(),name:'Gas',group:'Transportation',deductible:true},{id:uid(),name:'Parking',group:'Parking',deductible:true},{id:uid(),name:'Cleaning Products',group:'Supplies',deductible:true},{id:uid(),name:'Software',group:'Software',deductible:true},{id:uid(),name:'Other',group:'Other',deductible:false}]}
+  data.expenses=(data.expenses||[]).map(e=>{let type=data.expenseTypes.find(t=>t.name===e.category)||data.expenseTypes.find(t=>t.name===e.typeName)||data.expenseTypes.find(t=>t.name==='Other');return{id:e.id||uid(),date:e.date||today(),typeId:e.typeId||type?.id||'',typeName:e.typeName||e.category||type?.name||'Other',group:e.group||type?.group||'Other',description:e.description||'',amount:Number(e.amount||0)}});
+  data.invoices=(data.invoices||[]).map(inv=>({id:inv.id||uid(),number:inv.number||String(200+Math.floor(Math.random()*900)),date:inv.date||today(),dueDate:inv.dueDate||inv.date||today(),clientId:inv.clientId||'',clientName:inv.clientName||'',clientAddress:inv.clientAddress||'',description:inv.description||'Cleaning Service',amount:Number(inv.amount||0),status:inv.status||'Draft',paymentMethod:inv.paymentMethod||'Venmo',notes:inv.notes||'Thank you for choosing Natural Cleaning.',jobId:inv.jobId||''}));
+  data.settings={commission:Number(data.settings?.commission||25),helper:Number(data.settings?.helper||50),extra:Number(data.settings?.extra||50),language:data.settings?.language||'pt',bizName:data.settings?.bizName||'Natural Cleaning',bizPhone:data.settings?.bizPhone||'341-314-0504',bizEmail:data.settings?.bizEmail||'naturalcleaning.pro@gmail.com',bizAddress:data.settings?.bizAddress||'San Francisco Bay Area'};
+  return data;
+}
+function client(id){return state.clients.find(c=>c.id===id)||{}}
+function normalizePaidStatus(value){
+  const v=String(value||'').trim().toLowerCase();
+  if(['paid','pago','yes','sim','completed paid'].includes(v))return 'Paid';
+  return 'Pending Payment';
+}
+function normalizeJobStatus(value){
+  const v=String(value||'').trim().toLowerCase();
+  if(['completed','concluído','concluido','done','finished'].includes(v))return 'Completed';
+  if(['cancelled','canceled','cancelado'].includes(v))return 'Cancelled';
+  return 'Scheduled';
+}
+function normalizeClientStatus(value){
+  const v=String(value||'').trim().toLowerCase();
+  if(['inactive','inativo'].includes(v))return 'Inactive';
+  if(['recurring','recorrente'].includes(v))return 'Recurring';
+  if(['lead'].includes(v))return 'Lead';
+  return 'Active';
+}
+function isPaid(j){return normalizePaidStatus(j.paid)==='Paid'}
+function jobRevenue(j){const price=Number(j.price||0),pct=Number(j.commissionPercent||25);if(j.revenueModel==='commission')return price*(100-pct)/100;if(j.revenueModel==='pass')return price*pct/100;return price}
+function receivedRevenue(j){return Number(j.paidAmount||0)}
+function adjustedModelGross(j){return (j.revenueModel==='commission'||j.revenueModel==='pass')?Number(j.price||0):0}
+function adjustedModelRevenue(j){return jobRevenue(j)}
+function adjustedModelOutsideFinance(j){return (j.revenueModel==='commission'||j.revenueModel==='pass')?Math.max(0,Number(j.price||0)-jobRevenue(j)):0}
+function syncCommissionPaidAmount(){
+  if(typeof jRevenueModel==='undefined')return;
+  const model=jRevenueModel.value;
+  if(model==='commission'||model==='pass'){
+    const price=Number(jPrice.value||0);
+    const pct=Number(jCommission.value||25);
+    const amount=model==='commission'
+      ? price*(100-pct)/100
+      : price*pct/100;
+    jPaidAmount.value=amount.toFixed(2);
+    jHelperCost.value='0';
+  }else{
+    if(jHelperCost.value==='0')jHelperCost.value='';
+  }
+}
+function jobProfit(j){return jobRevenue(j)-Number(j.helperCost||0)}
+function go(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');renderAll()}
+function fillMonthSelectors(){const months=Array.from(new Set([monthNow(),...state.jobs.map(j=>(j.date||'').slice(0,7)),...state.expenses.map(e=>(e.date||'').slice(0,7))])).filter(Boolean).sort().reverse();['dashMonth','financeMonth','reportMonth'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const cur=el.value||monthNow();el.innerHTML=months.map(m=>`<option value="${m}">${m}</option>`).join('');el.value=months.includes(cur)?cur:monthNow()});if(jobMonthFilter&&!jobMonthFilter.value)jobMonthFilter.value=monthNow()}
+function renderAll(){fillMonthSelectors();renderDashboard();renderClients();renderJobs();renderCalendar();renderFinancial();renderInvoices();renderReports();fillClientSelect();fillInvoiceClientSelect();fillExpenseTypeSelect();loadSettingsFields();applyLanguage()}
+
+function isJobExecuted(j){const now=new Date();const jobDate=new Date((j.date||today())+'T00:00:00');const todayDate=new Date(today()+'T00:00:00');if(jobDate<todayDate)return true;if(j.date===today()&&now.getHours()>=18)return true;if(j.status==='Completed')return true;return false;}
+function effectiveJobStatus(j){if(isPaid(j))return 'Paid';if(isJobExecuted(j))return 'Completed / Pending Payment';return 'Scheduled';}
+function pendingPaymentJobs(scopeJobs){return scopeJobs.filter(j=>!isPaid(j)&&isJobExecuted(j))}
+function plannedReceivableJobs(scopeJobs){return scopeJobs.filter(j=>!isPaid(j)&&!isJobExecuted(j))}
+function pendingReceivables(scopeJobs){return pendingPaymentJobs(scopeJobs).reduce((s,j)=>s+jobRevenue(j),0)}
+function plannedReceivables(scopeJobs){return plannedReceivableJobs(scopeJobs).reduce((s,j)=>s+jobRevenue(j),0)}
+function isLaborExpense(e){const text=((e.group||'')+' '+(e.typeName||'')+' '+(e.category||'')).toLowerCase();return text.includes('helper')||text.includes('labor')||text.includes('mão de obra')||text.includes('mao de obra')}
+function financialSummary(scopeJobs,scopeExpenses=[]){
+  const revenueBooked=scopeJobs.reduce((s,j)=>s+jobRevenue(j),0);
+  const received=scopeJobs.filter(isPaid).reduce((s,j)=>s+receivedRevenue(j),0);
+  const pendingOverdue=pendingReceivables(scopeJobs);
+  const planned=plannedReceivables(scopeJobs);
+  const totalReceivable=pendingOverdue+planned;
+  const jobLaborCost=scopeJobs.reduce((s,j)=>s+Number(j.helperCost||0),0);
+  const manualLaborCost=scopeExpenses.filter(isLaborExpense).reduce((s,e)=>s+Number(e.amount||0),0);
+  const manualOperatingExpenses=scopeExpenses.filter(e=>!isLaborExpense(e)).reduce((s,e)=>s+Number(e.amount||0),0);
+  const laborCost=jobLaborCost>0?jobLaborCost:manualLaborCost;
+  const manualExpenses=manualOperatingExpenses;
+  const totalCosts=laborCost+manualExpenses;
+  const projectedProfit=revenueBooked-totalCosts;
+  const cashProfit=received-totalCosts;
+  const margin=revenueBooked?(projectedProfit/revenueBooked)*100:0;
+  const cashMargin=received?(cashProfit/received)*100:0;
+  const avgTicket=scopeJobs.length?revenueBooked/scopeJobs.length:0;
+  const costRatio=revenueBooked?(totalCosts/revenueBooked)*100:0;
+  return{revenueBooked,received,pendingOverdue,planned,totalReceivable,helperCost:laborCost,jobLaborCost,manualLaborCost,manualExpenses,manualOperatingExpenses,totalCosts,projectedProfit,cashProfit,margin,cashMargin,avgTicket,costRatio};
+}
+function weeklyBucketsForMonth(month){
+  const jobs=state.jobs.filter(j=>(j.date||'').slice(0,7)===month);
+  const expenses=state.expenses.filter(e=>(e.date||'').slice(0,7)===month);
+  const revenue=[0,0,0,0,0],received=[0,0,0,0,0],laborFromJobs=[0,0,0,0,0],laborManual=[0,0,0,0,0],operatingExpenses=[0,0,0,0,0],costs=[0,0,0,0,0],cash=[0,0,0,0,0];
+  jobs.forEach(j=>{const d=new Date(j.date+'T00:00:00').getDate();const idx=Math.min(4,Math.floor((d-1)/7));revenue[idx]+=jobRevenue(j);if(isPaid(j))received[idx]+=receivedRevenue(j);laborFromJobs[idx]+=Number(j.helperCost||0);});
+  expenses.forEach(e=>{const d=new Date(e.date+'T00:00:00').getDate();const idx=Math.min(4,Math.floor((d-1)/7));if(isLaborExpense(e))laborManual[idx]+=Number(e.amount||0);else operatingExpenses[idx]+=Number(e.amount||0);});
+  for(let i=0;i<5;i++){const laborCost=laborFromJobs[i]>0?laborFromJobs[i]:laborManual[i];costs[i]=laborCost+operatingExpenses[i];cash[i]=received[i]-costs[i];}
+  return{revenue,received,costs,cash,laborFromJobs,laborManual,operatingExpenses};
+}
+
+/* ── DASHBOARD ── */
+function renderDashboard(){
+  const m=dashMonth?.value||monthNow();
+  const jobs=state.jobs.filter(j=>(j.date||'').slice(0,7)===m);
+  const expenses=state.expenses.filter(e=>(e.date||'').slice(0,7)===m);
+  const fs=financialSummary(jobs,expenses);
+  const prevMonth=getPreviousMonth(m);
+  const prevJobs=state.jobs.filter(j=>(j.date||'').slice(0,7)===prevMonth);
+  const prevExpenses=state.expenses.filter(e=>(e.date||'').slice(0,7)===prevMonth);
+  const prevFs=financialSummary(prevJobs,prevExpenses);
+  renderDashHealthBanner(fs);
+  renderDashCashKpis(fs,prevFs);
+  renderDashCostKpis(fs,prevFs);
+  renderDashOverdueList();
+  renderDashExpenseBreakdown(fs,expenses);
+  renderDashTodaySchedule();
+  renderDashRevenueCostChart(m);
+  renderDashRiskClients();
+}
+function getPreviousMonth(monthStr){const[y,m]=monthStr.split('-').map(Number);const d=new Date(y,m-2,1);return d.toISOString().slice(0,7)}
+function pctChange(current,previous){current=Number(current)||0;previous=Number(previous)||0;if(previous===0&&current===0)return 0;if(previous===0)return 100;return((current-previous)/Math.abs(previous))*100}
+function trendBadge(current,previous,suffix='%'){const pct=pctChange(current,previous);const cls=pct>=0?'up':'down';const arrow=pct>=0?'↑':'↓';return`<span class="dash-kpi-trend ${cls}">${arrow} ${Math.abs(pct).toFixed(1)}${suffix} vs prior</span>`}
+
+function renderDashHealthBanner(fs){
+  const alerts=[];let cls='green';
+  if(fs.projectedProfit<0){cls='red';alerts.push('⚠ Lucro negativo — revisar preços e custos');}
+  else if(fs.costRatio>45){cls='red';alerts.push(`⚠ Custo em ${fs.costRatio.toFixed(1)}% da receita`);}
+  if(fs.pendingOverdue>0){if(cls!=='red')cls='yellow';alerts.push(`⚠ ${money(fs.pendingOverdue)} vencido — cobrar agora`);}
+  if(fs.margin<30&&fs.costRatio<=45&&fs.projectedProfit>=0){if(cls!=='red')cls='yellow';alerts.push(`⚠ Margem ${fs.margin.toFixed(1)}% abaixo da meta de 30%`);}
+  if(!alerts.length){alerts.push(`✓ Mês saudável — margem ${fs.margin.toFixed(1)}% · custo ${fs.costRatio.toFixed(1)}%`);}
+  dashHealthBanner.className=`health-banner ${cls}`;
+  dashHealthBanner.innerHTML=alerts.slice(0,2).join('&nbsp; · &nbsp;');
+}
+function renderDashCashKpis(fs,prevFs){
+  const marginClass=fs.cashMargin>=30?'up':fs.cashMargin<25?'down':'warn';
+  dashCashKpis.innerHTML=[
+    {label:'Receita recebida',value:money(fs.received),trend:trendBadge(fs.received,prevFs.received),hint:'caixa recebido no mês'},
+    {label:'Lucro líquido',value:money(fs.cashProfit),trend:trendBadge(fs.cashProfit,prevFs.cashProfit),hint:'recebido menos custos'},
+    {label:'Margem líquida',value:`${fs.cashMargin.toFixed(1)}%`,trend:`<span class="dash-kpi-trend ${marginClass}">${fs.cashMargin>=30?'Saudável':fs.cashMargin<25?'Crítica':'Atenção'}</span>`,hint:'meta mínima: 30%'},
+    {label:'Faturamento planejado',value:money(fs.planned),trend:trendBadge(fs.planned,prevFs.planned),hint:'jobs futuros agendados'},
+  ].map(k=>`<div class="dash-kpi-card"><div class="dash-kpi-label">${k.label}</div><div class="dash-kpi-value">${k.value}</div>${k.trend}<div class="dash-kpi-hint">${k.hint}</div></div>`).join('');
+}
+function invertedCostTrend(current,previous){const pct=pctChange(current,previous);if(pct===0)return`<span class="dash-kpi-trend">Estável</span>`;const cls=pct>0?'down':'up';const arrow=pct>0?'↑':'↓';return`<span class="dash-kpi-trend ${cls}">${arrow} ${Math.abs(pct).toFixed(1)}% vs prior</span>`}
+function renderDashCostKpis(fs,prevFs){
+  const costClass=fs.costRatio>35?'down':fs.costRatio<25?'up':'warn';
+  dashCostKpis.innerHTML=[
+    {label:'Custo total',value:money(fs.totalCosts),trend:invertedCostTrend(fs.totalCosts,prevFs.totalCosts),hint:'mão de obra + despesas'},
+    {label:'Índice de custo',value:`${fs.costRatio.toFixed(1)}%`,trend:`<span class="dash-kpi-trend ${costClass}">${fs.costRatio.toFixed(1)}% da receita</span>`,hint:'alerta: acima de 35%'},
+    {label:'Mão de obra',value:money(fs.helperCost),trend:invertedCostTrend(fs.helperCost,prevFs.helperCost),hint:'custo de helper no mês'},
+  ].map(k=>`<div class="dash-kpi-card cost-card"><div class="dash-kpi-label">${k.label}</div><div class="dash-kpi-value">${k.value}</div>${k.trend}<div class="dash-kpi-hint">${k.hint}</div></div>`).join('');
+}
+function renderDashOverdueList(){
+  const allOverdue=pendingPaymentJobs(state.jobs).sort((a,b)=>a.date.localeCompare(b.date));
+  const visible=allOverdue.slice(0,8);
+  if(!visible.length){dashOverdueList.innerHTML='<div class="notice" style="margin:0">Nenhuma cobrança pendente</div>';return;}
+  const now=new Date(today()+'T00:00:00');
+  dashOverdueList.innerHTML=visible.map(j=>{
+    const days=Math.floor((now-new Date(j.date+'T00:00:00'))/86400000);
+    const cls=days>7?'red':'orange';
+    return`<div class="dash-today-item"><div><div class="td-name">${client(j.clientId).name||'No client'}</div><div class="td-sub">${j.date} · ${money(jobRevenue(j))} · <span class="risk-days ${cls}">${days}d em atraso</span></div></div><button class="btn-sm" onclick="openJob('${j.id}')">Ver job</button></div>`;
+  }).join('')+(allOverdue.length>8?`<div class="small" style="margin-top:8px;text-align:center">+${allOverdue.length-8} jobs pendentes</div>`:'');
+}
+function renderDashExpenseBreakdown(fs,expenses){
+  const groups={};
+  if(fs.helperCost>0)groups['Mão de obra']=fs.helperCost;
+  expenses.forEach(e=>{if(isLaborExpense(e)&&fs.jobLaborCost>0)return;const key=isLaborExpense(e)?'Mão de obra':(e.group||e.typeName||'Other');groups[key]=(groups[key]||0)+Number(e.amount||0);});
+  const entries=Object.entries(groups).sort((a,b)=>b[1]-a[1]).slice(0,7);
+  if(!entries.length){dashExpenseBreakdown.innerHTML='<div class="small" style="padding:12px 0">Nenhuma despesa neste mês</div>';return;}
+  dashExpenseBreakdown.innerHTML=entries.map(([name,val])=>{
+    const pct=fs.totalCosts?Math.round((val/fs.totalCosts)*100):0;
+    return`<div class="dash-breakdown-row"><div><div class="td-name">${name}</div><div class="dash-progress"><div class="dash-progress-fill" style="width:${Math.min(100,pct)}%"></div></div></div><div class="right"><div style="font-size:13px;font-weight:500">${money(val)}</div><div class="small">${pct}%</div></div></div>`;
+  }).join('');
+}
+function renderDashTodaySchedule(){
+  const todayJobs=state.jobs.filter(j=>j.date===today()).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+  if(!todayJobs.length){dashTodaySchedule.innerHTML='<div class="small" style="padding:12px 0;color:var(--text-3)">Nenhum job hoje</div>';return;}
+  dashTodaySchedule.innerHTML=todayJobs.map(j=>`<div class="dash-today-item"><div><div class="td-name">${j.time||'--:--'} · ${client(j.clientId).name||'No client'}</div><div class="td-sub">${j.type} · ${money(jobRevenue(j))}</div></div><div>${statusPill(effectiveJobStatus(j))}</div></div>`).join('');
+}
+function renderDashRevenueCostChart(month){
+  const buckets=weeklyBucketsForMonth(month);
+  const labels=['S1','S2','S3','S4','S5'];
+  const meta30=buckets.revenue.map(r=>r*0.30);
+  const ctx=document.getElementById('dashRevenueCostChart');
+  if(!ctx||typeof Chart==='undefined')return;
+  window._dashChart?.destroy();
+  window._dashChart=new Chart(ctx,{
+    data:{labels,datasets:[
+      {type:'bar',label:'Receita',data:buckets.revenue,backgroundColor:'rgba(37,99,235,.75)',borderRadius:4,borderSkipped:false},
+      {type:'bar',label:'Custos',data:buckets.costs,backgroundColor:'rgba(217,119,6,.75)',borderRadius:4,borderSkipped:false},
+      {type:'line',label:'Lucro',data:buckets.cash,borderColor:'#16a34a',backgroundColor:'rgba(22,163,74,.08)',tension:.38,borderWidth:2,pointRadius:3,pointBackgroundColor:'#16a34a'},
+      {type:'line',label:'Meta 30%',data:meta30,borderColor:'rgba(161,161,170,.5)',borderDash:[5,4],borderWidth:1.5,pointRadius:0,fill:false,tension:0}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{usePointStyle:true,padding:16,font:{size:12,family:'DM Sans'}}},tooltip:{enabled:true}},
+      scales:{x:{grid:{display:false},ticks:{font:{size:12,family:'DM Sans'}}},y:{grid:{color:'rgba(0,0,0,.05)'},ticks:{callback:v=>money(v),font:{size:11,family:'DM Sans'}}}}}
+  });
+}
+function renderDashRiskClients(){
+  const now=new Date(today()+'T00:00:00');
+  const risky=state.clients.filter(c=>c.frequency!=='One-time'&&c.status!=='Inactive').map(c=>{
+    const jobs=state.jobs.filter(j=>j.clientId===c.id&&j.date<=today()).sort((a,b)=>b.date.localeCompare(a.date));
+    const last=jobs[0];const days=last?Math.floor((now-new Date(last.date+'T00:00:00'))/(1000*60*60*24)):999;
+    return{client:c,lastDate:last?.date||'Nunca',days};
+  }).filter(x=>x.days>28||x.days===999).sort((a,b)=>b.days-a.days);
+  if(!risky.length){dashRiskClients.innerHTML='<div class="notice" style="margin:0">Todos os clientes recorrentes ativos</div>';return;}
+  dashRiskClients.innerHTML=risky.map(x=>{
+    const dayText=x.days===999?'Sem histórico':`${x.days}d sem limpeza`;
+    const cls=x.days>42||x.days===999?'red':'orange';
+    return`<div class="risk-client-item"><div><div class="td-name">${x.client.name}</div><div class="td-sub">Última: ${x.lastDate} · <span class="risk-days ${cls}">${dayText}</span></div></div><button class="btn-sm" onclick="openJob('','${x.client.id}')">Agendar</button></div>`;
+  }).join('');
+}
+
+/* ── HELPERS ── */
+function makePriorityActions(jobs,fs){let arr=[];if(fs.pendingOverdue>0)arr.push(`Cobrar ${money(fs.pendingOverdue)} de jobs já executados e ainda não pagos.`);if(fs.planned>0)arr.push(`Acompanhar ${money(fs.planned)} em faturamento planejado.`);if(fs.margin<25&&fs.revenueBooked>0)arr.push(`Margem projetada em ${fs.margin.toFixed(1)}%. Revisar preços, mão de obra e despesas.`);if(fs.manualExpenses>0)arr.push(`Despesas manuais do mês: ${money(fs.manualExpenses)}.`);if(jobs.filter(j=>j.date>=today()).length<5)arr.push('Agenda futura baixa: foco em recorrentes e rebooking.');const noInvoice=state.jobs.filter(j=>isPaid(j)&&!state.invoices.some(i=>i.jobId===j.id)).length;if(noInvoice)arr.push(`Criar invoices para ${noInvoice} jobs pagos sem invoice.`);if(!arr.length)arr.push('Operação em bom controle.');return arr.map(a=>`<p style="font-size:13px;color:var(--text-2);margin-bottom:6px">• ${a}</p>`).join('')}
+function miniJobTable(jobs,showAmount=false){if(!jobs.length)return'<div class="small" style="padding:8px 0">No records.</div>';return`<table><tbody>${jobs.map(j=>`<tr><td><div class="td-name">${j.date} ${j.time||''}</div><div class="td-sub">${client(j.clientId).name||'No client'} · ${j.type}</div></td><td class="right">${showAmount?`<span style="font-weight:500">${money(jobRevenue(j))}</span>`:statusPill(effectiveJobStatus(j))}</td><td class="right"><button class="btn-sm" onclick="openJob('${j.id}')">Edit</button></td></tr>`).join('')}</tbody></table>`}
+function statusPill(s){if(s==='Paid')return`<span class="pill pill-green">Paid</span>`;if(s.includes('Completed'))return`<span class="pill pill-amber">Completed</span>`;if(s==='Scheduled')return`<span class="pill pill-blue">Scheduled</span>`;return`<span class="pill pill-gray">${s}</span>`}
+
+/* ── CLIENTS ── */
+function renderClients(){
+  const q=(clientSearch?.value||'').toLowerCase(),st=clientStatusFilter?.value||'',tp=clientTypeFilter?.value||'';
+  clientsBody.innerHTML=state.clients
+    .filter(c=>(!st||normalizeClientStatus(c.status)===st)&&(!tp||c.clientType===tp))
+    .filter(c=>(c.name+' '+c.phone+' '+c.address).toLowerCase().includes(q))
+    .sort((a,b)=>a.name.localeCompare(b.name))
+    .map(c=>{
+      const js=state.jobs.filter(j=>j.clientId===c.id).sort((a,b)=>a.date.localeCompare(b.date));
+      const last=[...js].filter(j=>j.date<=today()).pop();
+      const next=js.find(j=>j.date>=today());
+
+      return `<tr>
+        <td><div class="td-name">${c.name}</div><div class="td-sub">${c.address||''}</div></td>
+        <td>${c.phone||'—'}</td>
+        <td>${c.beds||'—'}bd / ${c.baths||'—'}ba<div class="td-sub">${c.frequency}</div></td>
+        <td>${tagPill(c.clientType)} ${clientStatusPill(c.status)}</td>
+        <td style="font-weight:500">${money(c.defaultPrice)}</td>
+        <td>${last?.date||'—'} / ${next?.date||'—'}</td>
+        <td>
+          <button class="btn-sm" onclick="openClient('${c.id}')">Edit</button>
+          <button class="btn-sm" onclick="openJob('','${c.id}')">Job</button>
+          <button class="btn-sm btn-danger" onclick="deleteClient('${c.id}')">Delete</button>
+        </td>
+      </tr>`;
+    }).join('')||'<tr><td colspan="7" class="small" style="text-align:center;padding:24px">No clients found.</td></tr>';
+}
+function deleteClient(id){
+  const c=state.clients.find(x=>x.id===id);
+  if(!c)return;
+  const hasJobs=state.jobs.some(j=>j.clientId===id);
+  const hasInvoices=state.invoices.some(i=>i.clientId===id);
+
+  if(hasJobs||hasInvoices){
+    alert('Este cliente possui histórico financeiro e operacional. Altere apenas o status para Inactive ao invés de deletar.');
+    return;
+  }
+
+  if(confirm(`Delete permanently ${c.name}?`)){
+    state.clients=state.clients.filter(x=>x.id!==id);
+    persist();
+  }
+}
+function tagPill(t){return t==='commission'?'<span class="pill pill-blue">Comissão</span>':t==='pass'?'<span class="pill pill-amber">Repasse</span>':'<span class="pill pill-green">Próprio</span>'}
+function clientStatusPill(s){s=normalizeClientStatus(s);return`<span class="pill ${s==='Recurring'?'pill-green':s==='Inactive'?'pill-red':s==='Lead'?'pill-blue':'pill-gray'}">${s}</span>`}
+
+/* ── JOBS ── */
+function renderJobs(){
+  const q=(jobSearch?.value||'').toLowerCase(),paid=jobPaidFilter?.value||'',status=jobStatusFilter?.value||'',m=jobMonthFilter?.value||'';
+  const list=state.jobs
+    .filter(j=>(!paid||normalizePaidStatus(j.paid)===paid)&&(!status||normalizeJobStatus(j.status)===status)&&(!m||(j.date||'').slice(0,7)===m))
+    .filter(j=>((client(j.clientId).name||'')+' '+j.type+' '+j.date).toLowerCase().includes(q))
+    .sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+
+  jobsBody.innerHTML=list.map(j=>{
+    const isAdjusted=j.revenueModel==='commission'||j.revenueModel==='pass';
+    let modelLabel=j.revenueModel;
+    if(j.revenueModel==='commission') modelLabel=`Agency job · Net ${100-Number(j.commissionPercent||25)}%`;
+    if(j.revenueModel==='pass') modelLabel=`Pass-through · Company ${Number(j.commissionPercent||25)}%`;
+
+    const revenueLabel=isAdjusted
+      ? `${money(jobRevenue(j))}<div class="td-sub">Total house: ${money(j.price)} · ${modelLabel}</div>`
+      : `${money(jobRevenue(j))}<div class="td-sub">${j.revenueModel}</div>`;
+
+    return `<tr>
+      <td><div style="font-weight:500">${j.date}</div><div class="td-sub">${j.time||''}</div></td>
+      <td><div class="td-name">${client(j.clientId).name||'No client'}</div><div class="td-sub">${client(j.clientId).address||''}</div></td>
+      <td>${j.type}<div>${j.extras.map(x=>`<span class="pill pill-gray" style="margin-top:2px">${x}</span>`).join('')}</div></td>
+      <td style="font-weight:500">${revenueLabel}</td>
+      <td>${statusPill(effectiveJobStatus(j))}<div class="td-sub">Paid amount: ${money(j.paidAmount)}</div></td>
+      <td>${money(j.helperCost)}</td>
+      <td style="font-weight:600">${money(jobProfit(j))}</td>
+      <td><button class="btn-sm" onclick="openJob('${j.id}')">Edit</button> <button class="btn-sm" onclick="duplicateJob('${j.id}')">Dup</button> <button class="btn-sm" onclick="createInvoiceFromJob('${j.id}')">Inv</button> <button class="btn-sm" onclick="openGoogleCalendarForJob('${j.id}')">GCal</button></td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="8" class="small" style="text-align:center;padding:24px">No jobs found.</td></tr>';
+}
+
+/* ── CALENDAR ── */
+function renderCalendar(){const y=calendarDate.getFullYear(),m=calendarDate.getMonth();calendarTitle.textContent=calendarDate.toLocaleString('en-US',{month:'long',year:'numeric'});const first=new Date(y,m,1),start=new Date(first);start.setDate(1-first.getDay());let html='';for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const ds=d.toISOString().slice(0,10),jobs=state.jobs.filter(j=>j.date===ds).sort((a,b)=>(a.time||'').localeCompare(b.time||''));html+=`<div class="day ${d.getMonth()!==m?'out':''}"><div class="day-num">${d.getDate()}</div>${jobs.map(j=>`<div class="job-chip ${j.paid!=='Paid'?'pending':''}" onclick="openJob('${j.id}')"><b>${j.time||''}</b> ${client(j.clientId).name||'?'}<br>${money(jobRevenue(j))}</div>`).join('')}</div>`}calendarGrid.innerHTML=html}
+function moveMonth(n){calendarDate.setMonth(calendarDate.getMonth()+n);renderCalendar()}
+function setTodayMonth(){calendarDate=new Date();renderCalendar()}
+
+/* ── FINANCIAL ── */
+function renderFinancial(){
+  const m=financeMonth?.value||monthNow();
+  const jobs=state.jobs.filter(j=>(j.date||'').slice(0,7)===m);
+  const expenses=state.expenses.filter(e=>(e.date||'').slice(0,7)===m);
+  const fs=financialSummary(jobs,expenses);
+  financeDecisionTitle.textContent=fs.margin>=30?'Financial Engine saudável':fs.projectedProfit<0?'Atenção financeira urgente':'Financial Engine em observação';
+  financeDecisionText.textContent=`${m}: ${money(fs.revenueBooked)} lançado · ${money(fs.received)} recebido · ${money(fs.pendingOverdue)} vencido · ${money(fs.planned)} planejado · ${money(fs.totalCosts)} em custos · ${money(fs.projectedProfit)} de lucro projetado.`;
+  financeKpis.innerHTML=[
+    ['Receita lançada',money(fs.revenueBooked),'blue','todos os jobs do mês'],
+    ['Receita recebida',money(fs.received),'green','caixa recebido'],
+    ['Pendente vencido',money(fs.pendingOverdue),'orange','executado e não pago'],
+    ['Faturamento planejado',money(fs.planned),'blue','jobs futuros'],
+    ['Total a receber',money(fs.totalReceivable),'purple','vencido + planejado'],
+    ['Custos totais',money(fs.totalCosts),'orange','despesas + mão de obra'],
+    ['Lucro projetado',money(fs.projectedProfit),fs.projectedProfit<0?'red':'green','receita - custos'],
+    ['Margem projetada',`${fs.margin.toFixed(1)}%`,fs.margin<25?'orange':'green','saúde financeira']
+  ].map(k=>`<div class="kpi ${k[2]}"><div class="label">${k[0]}</div><div class="value">${k[1]}</div><div class="hint">${k[3]}</div></div>`).join('');
+  renderFinanceRevenueCostChart(m,fs);
+  renderFinanceCashFlowChart(m,fs);
+  renderFinanceExpenseBreakdown(jobs,expenses,fs);
+  renderFinanceConsultant(fs,jobs,expenses,m);
+  expensesBody.innerHTML=expenses.sort((a,b)=>b.date.localeCompare(a.date)).map(e=>`<tr><td>${e.date}</td><td>${e.typeName}</td><td><span class="pill pill-purple">${e.group}</span></td><td class="small">${e.description||''}</td><td style="font-weight:500">${money(e.amount)}</td><td><button class="btn-sm" onclick="openExpense('${e.id}')">Edit</button> <button class="btn-sm btn-danger" onclick="deleteExpense('${e.id}')">Del</button></td></tr>`).join('')||'<tr><td colspan="6" class="small" style="text-align:center;padding:24px">No expenses for this month.</td></tr>';
+  expenseTypesList.innerHTML=state.expenseTypes.map(t=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><div><span class="pill pill-purple" style="margin-right:6px">${t.group}</span><b>${t.name}</b> <span class="small">${t.deductible?'· Deductible':''}</span></div><button class="btn-sm btn-danger" onclick="deleteExpenseType('${t.id}')">Delete</button></div>`).join('')||'<div class="small" style="padding:12px 0">No expense types yet.</div>';
+}
+function renderFinanceRevenueCostChart(month,fs){
+  const b=weeklyBucketsForMonth(month);const max=Math.max(...b.revenue,...b.costs,1);
+  financeRevenueCostSummary.textContent=`Revenue ${money(fs.revenueBooked)} vs Costs ${money(fs.totalCosts)} · ${fs.costRatio.toFixed(1)}%`;
+  financeRevenueCostChart.innerHTML=b.revenue.map((rev,i)=>{const cost=b.costs[i];return`<div class="saas-combo-group" title="W${i+1}: ${money(rev)} / ${money(cost)}"><div class="saas-combo-bar revenue" style="height:${Math.max(6,(rev/max)*100)}%"></div><div class="saas-combo-bar expense" style="height:${Math.max(6,(cost/max)*100)}%"></div></div>`;}).join('');
+}
+function renderFinanceCashFlowChart(month,fs){
+  const b=weeklyBucketsForMonth(month);const values=b.cash.map(v=>Math.max(v,0));const max=Math.max(...values,1);
+  financeCashFlowSummary.textContent=`Cash profit ${money(fs.cashProfit)} · Received ${money(fs.received)}`;
+  financeCashFlowChart.innerHTML=values.map((v,i)=>`<div class="saas-bar" title="W${i+1}: ${money(b.cash[i])}" style="height:${Math.max(8,(v/max)*100)}%"></div>`).join('');
+  financeCashFlowLabels.innerHTML=b.cash.map((v,i)=>`<div class="saas-chart-label"><b>W${i+1}</b><span>${money(v)}</span></div>`).join('');
+}
+function renderFinanceExpenseBreakdown(jobs,expenses,fs){
+  const groups={};
+  if(fs.helperCost>0)groups['Mão de obra']=fs.helperCost;
+  expenses.forEach(e=>{const labor=isLaborExpense(e);if(labor&&fs.jobLaborCost>0)return;const key=labor?'Mão de obra':(e.group||e.typeName||'Other');groups[key]=(groups[key]||0)+Number(e.amount||0);});
+  const entries=Object.entries(groups).sort((a,b)=>b[1]-a[1]);const total=entries.reduce((s,[_,v])=>s+v,0);const top=entries[0];
+  financeExpenseSummary.textContent=top?`Top: ${top[0]} · ${money(top[1])}`:'No expense data';
+  financeExpenseBreakdown.innerHTML=entries.slice(0,8).map(([name,val])=>{const pct=total?Math.round((val/total)*100):0;return`<div class="breakdown-row"><div><b style="font-size:13px">${name}</b><div class="breakdown-bar"><div class="breakdown-fill" style="width:${pct}%"></div></div></div><span class="small">${money(val)} · ${pct}%</span></div>`;}).join('')||'<div class="small" style="padding:8px 0">No expense data yet.</div>';
+}
+function renderFinanceConsultant(fs,jobs,expenses,month){
+  const alerts=[];
+  if(fs.pendingOverdue>0)alerts.push({sev:'high',title:'Cobrança vencida',text:`${money(fs.pendingOverdue)} em jobs executados e não pagos. Prioridade de cobrança.`});
+  if(fs.planned>0)alerts.push({sev:'good',title:'Faturamento planejado',text:`${money(fs.planned)} em jobs futuros agendados. Use como previsão de caixa.`});
+  if(fs.margin<25&&fs.revenueBooked>0)alerts.push({sev:'medium',title:'Margem abaixo do ideal',text:`Margem projetada de ${fs.margin.toFixed(1)}%. Avaliar preços, mão de obra e deslocamento.`});
+  if(fs.costRatio>55)alerts.push({sev:'high',title:'Custos elevados',text:`Custos representam ${fs.costRatio.toFixed(1)}% da receita. Revisar jobs com baixa lucratividade.`});
+  if(fs.manualExpenses===0)alerts.push({sev:'medium',title:'Despesas manuais ausentes',text:`Nenhuma despesa manual em ${month}. Confirme se gas, parking e supplies estão sendo registrados.`});
+  if(!alerts.length)alerts.push({sev:'good',title:'Financeiro sob controle',text:'Receita, custos e margem em boa condição.'});
+  financeConsultant.innerHTML=alerts.map(a=>`<div class="financial-alert ${a.sev}"><h4>${a.title}</h4><p>${a.text}</p></div>`).join('');
+}
+
+/* ── INVOICES ── */
+function renderInvoices(){invoicesBody.innerHTML=state.invoices.sort((a,b)=>b.date.localeCompare(a.date)).map(i=>`<tr><td><div style="font-weight:500">#${i.number}</div><div class="td-sub">${i.date}</div></td><td>${i.dueDate}</td><td>${i.clientName||client(i.clientId).name||''}</td><td style="font-weight:500">${money(i.amount)}</td><td><span class="pill ${i.status==='Paid'?'pill-green':i.status==='Overdue'?'pill-red':'pill-blue'}">${i.status}</span></td><td><button class="btn-sm" onclick="openInvoice('${i.id}')">Open</button> <button class="btn-sm btn-danger" onclick="deleteInvoice('${i.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="6" class="small" style="text-align:center;padding:24px">No invoices yet.</td></tr>'}
+
+/* ── REPORTS ── */
+function renderReports(){
+  if(reportMonth&&!reportMonth.value)reportMonth.value=monthNow();
+  const m=reportMonth?.value||monthNow();const view=reportView?.value||'all';const risk=reportRisk?.value||'';
+  document.querySelectorAll('.report-block').forEach(el=>{el.style.display=(view==='all'||el.dataset.report===view)?'block':'none';});
+  const jobsMonth=state.jobs.filter(j=>(j.date||'').slice(0,7)===m);
+  const expensesMonth=state.expenses.filter(e=>(e.date||'').slice(0,7)===m);
+  const fs=financialSummary(jobsMonth,expensesMonth);
+  const cutoff=new Date();cutoff.setDate(cutoff.getDate()-28);
+  const inactive=state.clients.filter(c=>{const last=state.jobs.filter(j=>j.clientId===c.id&&j.date<=today()).sort((a,b)=>b.date.localeCompare(a.date))[0];return!last||new Date(last.date+'T00:00:00')<cutoff}).sort((a,b)=>a.name.localeCompare(b.name)).slice(0,25);
+  const insights=[
+    {type:'financial',sev:fs.projectedProfit<0?'high':fs.margin<25?'medium':'good',title:'Lucro e margem',text:fs.projectedProfit<0?`Empresa negativa em ${m}. Revisar preços e custos.`:fs.margin<25?`Margem baixa. Avaliar preços e controle de helper.`:`Margem saudável.`,metric:`Lucro: ${money(fs.projectedProfit)} · Margem: ${fs.margin.toFixed(1)}%`},
+    {type:'financial',sev:fs.pendingOverdue>fs.revenueBooked*.25?'high':fs.pendingOverdue>0?'medium':'good',title:'Pagamentos vencidos',text:fs.pendingOverdue>0?`${money(fs.pendingOverdue)} vencido. Cobrar prioritariamente.`:`Sem pendência relevante.`,metric:`Vencido: ${money(fs.pendingOverdue)}`},
+    {type:'financial',sev:fs.planned>0?'good':'medium',title:'Faturamento planejado',text:fs.planned>0?`${money(fs.planned)} em receita futura agendada.`:`Pouco faturamento futuro. Trabalhar rebooking.`,metric:`Planejado: ${money(fs.planned)}`},
+    {type:'financial',sev:fs.revenueBooked?((fs.totalCosts/fs.revenueBooked*100)>55?'high':(fs.totalCosts/fs.revenueBooked*100)>40?'medium':'good'):'medium',title:'Índice de custos',text:fs.revenueBooked&&(fs.totalCosts/fs.revenueBooked*100)>40?`Custos elevados vs receita.`:`Índice de custos sob controle.`,metric:`Custos: ${money(fs.totalCosts)}`},
+    {type:'clients',sev:inactive.length>15?'high':inactive.length>5?'medium':'good',title:'Clientes inativos',text:inactive.length>5?`${inactive.length} clientes sem limpeza há +4 semanas.`:`Base ativa bem acompanhada.`,metric:`Inativos: ${inactive.length}`},
+    {type:'operations',sev:jobsMonth.length<8?'medium':'good',title:'Volume operacional',text:jobsMonth.length<8?`Agenda baixa. Foco em recorrência.`:`Volume consistente.`,metric:`Jobs: ${jobsMonth.length}`}
+  ].filter(i=>(view==='all'||i.type===view)&&(!risk||i.sev===risk));
+  businessConsultant.innerHTML=insights.map(i=>`<div class="consultant-card ${i.sev}"><h4>${i.title}</h4><p style="font-weight:500;font-size:12px;color:var(--text-2)">${i.metric}</p><p>${i.text}</p></div>`).join('')||'<div class="small" style="padding:8px 0">Nenhum insight para o filtro selecionado.</div>';
+  inactiveReport.innerHTML=inactive.length?`<table><tbody>${inactive.map(c=>`<tr><td><div class="td-name">${c.name}</div><div class="td-sub">${c.phone||''}</div></td><td class="small">${c.frequency}</td><td><button class="btn-sm" onclick="openJob('','${c.id}')">Schedule</button></td></tr>`).join('')}</tbody></table>`:'<div class="small" style="padding:8px 0">No inactive clients.</div>';
+  pendingReport.innerHTML=miniJobTable(pendingPaymentJobs(state.jobs.filter(j=>(!m||(j.date||'').slice(0,7)===m))).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,25),true);
+  const totals={};state.jobs.filter(j=>(j.date||'').slice(0,7)===m).forEach(j=>totals[j.clientId]=(totals[j.clientId]||0)+jobRevenue(j));
+  topClientsReport.innerHTML=`<table><tbody>${Object.entries(totals).sort((a,b)=>b[1]-a[1]).slice(0,15).map(([id,v])=>`<tr><td class="td-name">${client(id).name||'No client'}</td><td class="right" style="font-weight:500">${money(v)}</td></tr>`).join('')}</tbody></table>`;
+  const services={};state.jobs.filter(j=>(j.date||'').slice(0,7)===m).forEach(j=>services[j.type]=(services[j.type]||0)+jobProfit(j));
+  serviceProfitReport.innerHTML=`<table><tbody>${Object.entries(services).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<tr><td class="td-name">${n}</td><td class="right" style="font-weight:500">${money(v)}</td></tr>`).join('')}</tbody></table>`;
+}
+
+
+/* ── GOOGLE CALENDAR ── */
+function toGCalDateTime(dateStr,timeStr,defaultHour=9){
+  if(!dateStr)return '';
+  const [y,m,d]=dateStr.split('-').map(Number);
+  let hh=defaultHour, mm=0;
+  if(timeStr){
+    const parts=timeStr.split(':').map(Number);
+    hh=parts[0]||defaultHour;
+    mm=parts[1]||0;
+  }
+  const dt=new Date(y,m-1,d,hh,mm,0);
+  const pad=n=>String(n).padStart(2,'0');
+  return `${dt.getFullYear()}${pad(dt.getMonth()+1)}${pad(dt.getDate())}T${pad(dt.getHours())}${pad(dt.getMinutes())}00`;
+}
+function addHoursToGCalDateTime(dateStr,timeStr,hours=3){
+  if(!dateStr)return '';
+  const [y,m,d]=dateStr.split('-').map(Number);
+  let hh=9, mm=0;
+  if(timeStr){
+    const parts=timeStr.split(':').map(Number);
+    hh=parts[0]||9;
+    mm=parts[1]||0;
+  }
+  const dt=new Date(y,m-1,d,hh,mm,0);
+  dt.setHours(dt.getHours()+hours);
+  const pad=n=>String(n).padStart(2,'0');
+  return `${dt.getFullYear()}${pad(dt.getMonth()+1)}${pad(dt.getDate())}T${pad(dt.getHours())}${pad(dt.getMinutes())}00`;
+}
+function buildGoogleCalendarUrl(job){
+  const c=client(job.clientId);
+  const title=`Natural Cleaning - ${c.name||'Client'} - ${job.type||'Cleaning'}`;
+  const start=toGCalDateTime(job.date,job.time,9);
+  const end=addHoursToGCalDateTime(job.date,job.time,3);
+  const location=c.address||'';
+  const details=[
+    `Service: ${job.type||''}`,
+    `Client: ${c.name||''}`,
+    `Phone: ${c.phone||''}`,
+    `Address: ${c.address||''}`,
+    `Price / Revenue: ${money(jobRevenue(job))}`,
+    job.revenueModel ? `Revenue model: ${job.revenueModel}` : '',
+    job.extras?.length ? `Extras: ${job.extras.join(', ')}` : '',
+    job.notes ? `Notes: ${job.notes}` : ''
+  ].filter(Boolean).join('\n');
+  const params=new URLSearchParams({
+    action:'TEMPLATE',
+    text:title,
+    dates:`${start}/${end}`,
+    details,
+    location
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+function openGoogleCalendarForJob(id){
+  const job=state.jobs.find(j=>j.id===id);
+  if(!job){alert('Job not found.');return;}
+  if(!job.date){alert('Please add a date before sending to Google Calendar.');return;}
+  window.open(buildGoogleCalendarUrl(job),'_blank');
+}
+function openGoogleCalendarFromForm(){
+  const id=jId.value||uid();
+  const job=formJob(id);
+  if(!job.clientId){alert('Please select a client first.');return;}
+  if(!job.date){alert('Please add a date first.');return;}
+  window.open(buildGoogleCalendarUrl(job),'_blank');
+}
+
+/* ── FORM UTILS ── */
+function fillClientSelect(){}
+function fillInvoiceClientSelect(){if(!invClient)return;const cur=invClient.value;invClient.innerHTML='<option value="">Select Client</option>'+state.clients.sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<option value="${c.id}">${c.name}</option>`).join('');invClient.value=cur}
+function fillExpenseTypeSelect(){if(!eType)return;const cur=eType.value;eType.innerHTML=state.expenseTypes.map(t=>`<option value="${t.id}">${t.name}</option>`).join('');eType.value=cur||state.expenseTypes[0]?.id||'';updateExpenseGroup()}
+function updateExpenseGroup(){const t=state.expenseTypes.find(x=>x.id===eType.value);if(eGroup)eGroup.value=t?.group||''}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='eType')updateExpenseGroup()})
+function setJobClient(id){const c=client(id);jClientId.value=id;jClientSearch.value=c.name?`${c.name} — ${c.address||c.phone||''}`:'';clientSuggestions.classList.remove('open');fillClientDefaults();}
+function searchJobClients(){
+  const q=(jClientSearch.value||'').toLowerCase().trim();
+  if(!q){clientSuggestions.innerHTML='<div class="suggestion-item"><div><div class="suggestion-title">Start typing to search…</div></div></div>';clientSuggestions.classList.add('open');return;}
+  const matches=state.clients.filter(c=>(c.name+' '+c.phone+' '+c.address).toLowerCase().includes(q)).slice(0,12);
+  clientSuggestions.innerHTML=matches.length?matches.map(c=>`<div class="suggestion-item" onclick="setJobClient('${c.id}')"><div><div class="suggestion-title">${c.name}</div><div class="suggestion-sub">${c.phone||''} ${c.address||''}</div></div><span class="pill ${c.clientType==='commission'?'pill-blue':c.clientType==='pass'?'pill-amber':'pill-green'}">${c.frequency||''}</span></div>`).join(''):'<div class="suggestion-item"><div class="suggestion-title" style="color:var(--text-3)">No client found</div></div>';
+  clientSuggestions.classList.add('open');
+}
+document.addEventListener('click',e=>{if(!e.target.closest('.autocomplete')&&typeof clientSuggestions!=='undefined'){clientSuggestions.classList.remove('open');}});
+function openClient(id=''){const c=id?state.clients.find(x=>x.id===id):{};clientTitle.textContent=id?'Edit Client':'New Client';cId.value=c?.id||'';cName.value=c?.name||'';cPhone.value=c?.phone||'';cAddress.value=c?.address||'';cBeds.value=c?.beds||'';cBaths.value=c?.baths||'';cSize.value=c?.size||'';cFrequency.value=c?.frequency||'One-time';cDefaultPrice.value=c?.defaultPrice||'';cClientType.value=c?.clientType||'own';cStatus.value=normalizeClientStatus(c?.status||'Active');cSource.value=c?.source||'';cNotes.value=c?.notes||'';openModal('clientModal')}
+function saveClient(e){e.preventDefault();const id=cId.value||uid(),existing=state.clients.find(x=>x.id===id),c={id,createdAt:existing?.createdAt||today(),name:cName.value.trim(),phone:cPhone.value.trim(),address:cAddress.value.trim(),beds:cBeds.value,baths:cBaths.value,size:cSize.value,frequency:cFrequency.value,defaultPrice:Number(cDefaultPrice.value||0),clientType:cClientType.value,status:normalizeClientStatus(cStatus.value),source:cSource.value,notes:cNotes.value};const idx=state.clients.findIndex(x=>x.id===id);if(idx>=0)state.clients[idx]=c;else state.clients.push(c);closeModal('clientModal');persist()}
+function openJob(id='',preClient=''){fillClientSelect();const j=id?state.jobs.find(x=>x.id===id):{};jobTitle.textContent=id?'Edit Job':'New Job';jId.value=j?.id||'';jClientId.value=j?.clientId||preClient||'';jDate.value=j?.date||today();jTime.value=j?.time||'';jType.value=j?.type||'Standard Cleaning';jStatus.value=normalizeJobStatus(j?.status||'Scheduled');jPrice.value=j?.price||'';jRevenueModel.value=j?.revenueModel||'full';jCommission.value=j?.commissionPercent||state.settings.commission;jPaid.value=normalizePaidStatus(j?.paid||'Pending Payment');jPaidAmount.value=j?.paidAmount||'';jTips.value=j?.tips||'';jHelperCost.value=id?(j?.helperCost||0):'';jPaymentMethod.value=j?.paymentMethod||'';jRecurring.value=j?.recurring||'';jRepeatUntil.value=j?.repeatUntil||'';jExtras.value=(j?.extras||[]).join(', ');jNotes.value=j?.notes||'';deleteJobBtn.style.display=id?'inline-flex':'none';const selectedClient=client(jClientId.value);jClientSearch.value=selectedClient.name?`${selectedClient.name} — ${selectedClient.address||selectedClient.phone||''}`:'';if(preClient)fillClientDefaults();syncCommissionPaidAmount();openModal('jobModal')}
+function fillClientDefaults(){const c=client(jClientId.value);if(c.defaultPrice&&!jPrice.value)jPrice.value=c.defaultPrice;if(c.clientType==='commission')jRevenueModel.value='commission';if(c.clientType==='pass')jRevenueModel.value='pass';syncCommissionPaidAmount()}
+function formJob(id){const revenueModel=jRevenueModel.value;const price=Number(jPrice.value||0);const commissionPercent=Number(jCommission.value||25);const autoPaidAmount=(revenueModel==='commission'||revenueModel==='pass')?jobRevenue({price,revenueModel,commissionPercent}):Number(jPaidAmount.value||0);return{id,clientId:jClientId.value,date:jDate.value,time:jTime.value,type:jType.value,status:normalizeJobStatus(jStatus.value),price:price,revenueModel:revenueModel,commissionPercent:commissionPercent,paid:normalizePaidStatus(jPaid.value),paidAmount:Number(autoPaidAmount||0),tips:Number(jTips.value||0),paymentMethod:jPaymentMethod.value,extras:jExtras.value.split(',').map(x=>x.trim()).filter(Boolean),helperId:'',helperCost:Number(jHelperCost.value||0),notes:jNotes.value,recurring:jRecurring.value,repeatUntil:jRepeatUntil.value}}
+function saveJob(e){e.preventDefault();const id=jId.value||uid(),job=formJob(id),idx=state.jobs.findIndex(x=>x.id===id);if(idx>=0)state.jobs[idx]=job;else state.jobs.push(job);createRecurringJobs(job);closeModal('jobModal');persist()}
+function createRecurringJobs(base){if(!base.recurring||!base.repeatUntil)return;let d=new Date(base.date+'T00:00:00'),end=new Date(base.repeatUntil+'T00:00:00'),count=0;while(count<80){d=nextRecurringDate(d,base.recurring);if(d>end)break;const ds=d.toISOString().slice(0,10),exists=state.jobs.some(j=>j.clientId===base.clientId&&j.date===ds&&j.time===base.time&&j.type===base.type);if(!exists)state.jobs.push({...base,id:uid(),date:ds,paid:'Pending Payment',paidAmount:0,tips:0});count++}}
+function nextRecurringDate(d,rule){const x=new Date(d);if(rule==='weekly')x.setDate(x.getDate()+7);if(rule==='biweekly')x.setDate(x.getDate()+14);if(rule==='fourweeks')x.setDate(x.getDate()+28);if(rule==='monthly')x.setMonth(x.getMonth()+1);return x}
+function duplicateJobInForm(){jId.value='';const d=new Date(jDate.value+'T00:00:00');d.setDate(d.getDate()+7);jDate.value=d.toISOString().slice(0,10);jPaid.value='Pending Payment';jPaidAmount.value='';jTips.value='';alert('Duplicated. Adjust and save.')}
+function duplicateJob(id){const j=state.jobs.find(x=>x.id===id);if(!j)return;const d=new Date(j.date+'T00:00:00');d.setDate(d.getDate()+7);state.jobs.push({...j,id:uid(),date:d.toISOString().slice(0,10),paid:'Pending Payment',paidAmount:0,tips:0});persist()}
+function deleteJobFromModal(){const id=jId.value;if(id&&confirm('Delete job?')){state.jobs=state.jobs.filter(j=>j.id!==id);closeModal('jobModal');persist()}}
+function openExpense(id=''){fillExpenseTypeSelect();const exp=id?state.expenses.find(x=>x.id===id):{};eId.value=exp?.id||'';eDate.value=exp?.date||today();eType.value=exp?.typeId||state.expenseTypes.find(t=>t.name===exp?.typeName)?.id||state.expenseTypes[0]?.id||'';eDescription.value=exp?.description||'';eAmount.value=exp?.amount||'';updateExpenseGroup();openModal('expenseModal')}
+function saveExpense(e){e.preventDefault();const t=state.expenseTypes.find(x=>x.id===eType.value);const id=eId.value||uid();const exp={id,date:eDate.value,typeId:t?.id||'',typeName:t?.name||'Other',group:t?.group||'Other',description:eDescription.value,amount:Number(eAmount.value||0)};const idx=state.expenses.findIndex(x=>x.id===id);if(idx>=0)state.expenses[idx]=exp;else state.expenses.push(exp);closeModal('expenseModal');persist();}
+function deleteExpense(id){if(confirm('Delete expense?')){state.expenses=state.expenses.filter(e=>e.id!==id);persist()}}
+function openExpenseType(){etName.value='';etGroup.value='Other';etDeductible.value='true';openModal('expenseTypeModal')}
+function saveExpenseType(e){e.preventDefault();state.expenseTypes.push({id:uid(),name:etName.value.trim(),group:etGroup.value,deductible:etDeductible.value==='true'});closeModal('expenseTypeModal');persist()}
+function deleteExpenseType(id){if(confirm('Delete expense type?')){state.expenseTypes=state.expenseTypes.filter(t=>t.id!==id);persist()}}
+function createInvoiceFromCurrentJob(){const temp=formJob(jId.value||uid());const c=client(temp.clientId);openInvoice('',{jobId:temp.id,clientId:temp.clientId,clientName:c.name,clientAddress:c.address,description:temp.type+(temp.extras.length?' - '+temp.extras.join(', '):''),amount:temp.price,paymentMethod:temp.paymentMethod||'Venmo'})}
+function createInvoiceFromJob(id){const j=state.jobs.find(x=>x.id===id);if(!j)return;const c=client(j.clientId);openInvoice('',{jobId:j.id,clientId:j.clientId,clientName:c.name,clientAddress:c.address,description:j.type+(j.extras.length?' - '+j.extras.join(', '):''),amount:j.price,paymentMethod:j.paymentMethod||'Venmo'})}
+function openInvoice(id='',prefill=null){fillInvoiceClientSelect();const inv=id?state.invoices.find(x=>x.id===id):(prefill||{});invId.value=inv?.id||'';invNumber.value=inv?.number||nextInvoiceNumber();invDate.value=inv?.date||today();invDueDate.value=inv?.dueDate||today();invStatus.value=inv?.status||'Draft';invClient.value=inv?.clientId||'';invPayment.value=inv?.paymentMethod||'Venmo';invAmount.value=inv?.amount||'';invDescription.value=inv?.description||'Cleaning Service';invNotes.value=inv?.notes||'Thank you for choosing Natural Cleaning.';invoiceModal.dataset.jobId=inv?.jobId||'';renderInvoicePreview(inv);openModal('invoiceModal')}
+function nextInvoiceNumber(){const nums=state.invoices.map(i=>parseInt(i.number)).filter(n=>!isNaN(n));return String((nums.length?Math.max(...nums):200)+1)}
+function fillInvoiceClient(){const c=client(invClient.value);renderInvoicePreview({clientName:c.name,clientAddress:c.address})}
+function saveInvoiceFromForm(){const c=client(invClient.value),id=invId.value||uid();const inv={id,number:invNumber.value,date:invDate.value,dueDate:invDueDate.value,status:invStatus.value,clientId:invClient.value,clientName:c.name,clientAddress:c.address,description:invDescription.value,amount:Number(invAmount.value||0),paymentMethod:invPayment.value,notes:invNotes.value,jobId:invoiceModal.dataset.jobId||''};const idx=state.invoices.findIndex(x=>x.id===id);if(idx>=0)state.invoices[idx]=inv;else state.invoices.push(inv);persist();openInvoice(id);alert('Invoice saved.')}
+function deleteInvoice(id){if(confirm('Delete invoice?')){state.invoices=state.invoices.filter(i=>i.id!==id);persist()}}
+function renderInvoicePreview(extra={}){const c=client(invClient?.value),name=extra?.clientName||c.name||'',addr=extra?.clientAddress||c.address||'',amount=Number(invAmount?.value||0);invoicePrintArea.innerHTML=`<div class="invoice-head"><div><div class="invoice-brand">${state.settings.bizName}</div><div style="font-size:13px;margin-top:4px;color:var(--text-2)">${state.settings.bizAddress}</div><div style="font-size:13px;color:var(--text-2)">${state.settings.bizPhone}</div><div style="font-size:13px;color:var(--text-2)">${state.settings.bizEmail}</div></div><div><div class="invoice-title">INVOICE</div><div style="font-size:13px;margin-top:6px"><b>#</b> ${invNumber?.value||''}</div><div style="font-size:13px"><b>Date:</b> ${invDate?.value||''}</div><div style="font-size:13px"><b>Due:</b> ${invDueDate?.value||''}</div></div></div><div style="margin-bottom:20px;font-size:13px"><b>Bill To:</b><br>${name}<br>${addr}</div><table class="invoice-table"><thead><tr><th>Description</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead><tbody><tr><td>${invDescription?.value||'Cleaning Service'}</td><td>1</td><td>${money(amount)}</td><td>${money(amount)}</td></tr></tbody></table><div style="display:flex;justify-content:flex-end;margin-top:20px"><div style="text-align:right"><div style="font-size:12px;color:var(--text-2);margin-bottom:4px">Total Amount Due</div><div class="invoice-total">${money(amount)}</div></div></div><div style="margin-top:20px;font-size:13px"><b>Payment:</b> ${invPayment?.value||''}</div><p style="margin-top:20px;font-size:13px;color:var(--text-2)">${invNotes?.value||''}</p>`}
+function printInvoice(){renderInvoicePreview();window.print()}
+function loadSettingsFields(){settingCommission.value=state.settings.commission;settingHelper.value=state.settings.helper;settingExtra.value=state.settings.extra;if(typeof settingLanguage!=='undefined')settingLanguage.value=state.settings.language||'pt';bizName.value=state.settings.bizName;bizPhone.value=state.settings.bizPhone;bizEmail.value=state.settings.bizEmail;bizAddress.value=state.settings.bizAddress}
+function saveBusinessSettings(){state.settings.commission=Number(settingCommission.value||25);state.settings.helper=Number(settingHelper.value||50);state.settings.extra=Number(settingExtra.value||50);if(typeof settingLanguage!=='undefined')state.settings.language=settingLanguage.value||'pt';state.settings.bizName=bizName.value||'Natural Cleaning';state.settings.bizPhone=bizPhone.value||'';state.settings.bizEmail=bizEmail.value||'';state.settings.bizAddress=bizAddress.value||'';persist();alert(state.settings.language==='en'?'Settings saved.':'Configurações salvas.')}
+function downloadBackup(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='natural-cleaning-backup.json';a.click()}
+function importBackup(ev){const file=ev.target.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{try{state=migrate(JSON.parse(r.result));persist();alert('Backup imported successfully.')}catch(e){alert('Invalid JSON backup.')}};r.readAsText(file)}
+function resetData(){if(confirm('Erase all local data?')){localStorage.removeItem(STORE_KEY);state=load();renderAll()}}
+function exportCSV(){const rows=[['date','time','client','address','service','status','price','revenue_model','paid','paid_amount','tips','helper_cost','profit','payment_method','notes']];state.jobs.forEach(j=>rows.push([j.date,j.time,client(j.clientId).name||'',client(j.clientId).address||'',j.type,j.status,jobRevenue(j),j.revenueModel,j.paid,j.paidAmount,j.tips,j.helperCost,jobProfit(j),j.paymentMethod,j.notes]));const csv=rows.map(r=>r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(',')).join('\n');const blob=new Blob([csv],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='natural-cleaning-jobs.csv';a.click()}
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+
+
+/* ── LANGUAGE / IDIOMA ── */
+const I18N = {"pt": {"Dashboard": "Dashboard", "Clients": "Clientes", "Jobs": "Jobs", "Schedule": "Agenda", "Financial": "Financeiro", "Invoices": "Invoices", "Reports": "Relatórios", "Settings": "Configurações", "Main": "Principal", "System": "Sistema", "Principal": "Principal", "Sistema": "Sistema", "New Job": "Novo Job", "+ New Job": "+ Novo Job", "+ Add Job": "+ Adicionar Job", "+ Add Client": "+ Adicionar Cliente", "+ Create Invoice": "+ Criar Invoice", "+ Expense": "+ Despesa", "+ Expense Type": "+ Tipo de Despesa", "Visão executiva — saúde financeira e operacional": "Visão executiva — saúde financeira e operacional", "Executive overview — financial and operational health": "Visão executiva — saúde financeira e operacional", "Caixa do mês": "Caixa do mês", "Monthly Cash": "Caixa do mês", "Custos do mês": "Custos do mês", "Monthly Costs": "Custos do mês", "Agenda de hoje": "Agenda de hoje", "Today's Schedule": "Agenda de hoje", "Cobranças vencidas": "Cobranças vencidas", "Overdue Collections": "Cobranças vencidas", "Jobs executados e não pagos": "Jobs executados e não pagos", "Completed jobs not paid": "Jobs executados e não pagos", "Receita · Custos · Lucro": "Receita · Custos · Lucro", "Revenue · Costs · Profit": "Receita · Custos · Lucro", "Por semana — mês selecionado": "Por semana — mês selecionado", "By week — selected month": "Por semana — mês selecionado", "Despesas por categoria": "Despesas por categoria", "Expenses by Category": "Despesas por categoria", "Clientes em risco": "Clientes em risco", "Clients at Risk": "Clientes em risco", "Recorrentes sem limpeza há 28+ dias": "Recorrentes sem limpeza há 28+ dias", "Recurring clients without cleaning for 28+ days": "Recorrentes sem limpeza há 28+ dias", "Receita recebida": "Receita recebida", "Revenue Received": "Receita recebida", "Lucro líquido": "Lucro líquido", "Net Profit": "Lucro líquido", "Margem líquida": "Margem líquida", "Net Margin": "Margem líquida", "Faturamento planejado": "Faturamento planejado", "Planned Revenue": "Faturamento planejado", "Custo total": "Custo total", "Total Cost": "Custo total", "Índice de custo": "Índice de custo", "Cost Ratio": "Índice de custo", "Mão de obra": "Mão de obra", "Labor": "Mão de obra", "Search by name, phone, address…": "Buscar por nome, telefone, endereço…", "Search job, client, service…": "Buscar job, cliente, serviço…", "Search client…": "Buscar cliente…", "All status": "Todos os status", "All payments": "Todos os pagamentos", "All types": "Todos os tipos", "All Reports": "Todos os relatórios", "All priorities": "Todas as prioridades", "Active": "Ativo", "Recurring": "Recorrente", "Inactive": "Inativo", "Scheduled": "Agendado", "Completed": "Concluído", "Cancelled": "Cancelado", "Paid": "Pago", "Pending Payment": "Pagamento pendente", "Edit": "Editar", "Delete": "Deletar", "Close": "Fechar", "Save": "Salvar", "Save Job": "Salvar Job", "Save Client": "Salvar Cliente", "Save Expense": "Salvar Despesa", "Save Type": "Salvar Tipo", "Create Invoice": "Criar Invoice", "Google Calendar":"Google Calendar", "GCal":"GCal", "Duplicate": "Duplicar", "Filter": "Filtrar", "Apply": "Aplicar", "Open": "Abrir", "Client": "Cliente", "Name": "Nome", "Phone": "Telefone", "Status": "Status", "Address": "Endereço", "Beds": "Quartos", "Baths": "Banheiros", "Size": "Tamanho", "Frequency": "Frequência", "Default Price": "Preço Padrão", "Client Tag": "Tipo de Cliente", "Source": "Origem", "Notes": "Notas", "Contact": "Contato", "Home": "Casa", "Type": "Tipo", "Default": "Padrão", "Last / Next": "Última / Próxima", "Actions": "Ações", "Date": "Data", "Time": "Horário", "Service": "Serviço", "Revenue": "Receita", "Profit": "Lucro", "Price": "Preço", "Revenue Model": "Modelo de Receita", "Commission %": "Comissão %", "Payment": "Pagamento", "Paid Amount": "Valor Pago", "Method": "Método", "Repeat Until": "Repetir até", "Full Revenue": "Receita Total", "Commission Only / Agency Discount": "Commission Only / Desconto Agência", "Pass-through / Company %": "Repasse / % Empresa", "Standard Cleaning": "Limpeza Standard", "Deep Cleaning": "Limpeza Profunda", "Extra Service": "Serviço Extra", "One-time": "Uma vez", "Weekly": "Semanal", "Bi-weekly": "Quinzenal", "Monthly": "Mensal", "Every 4 weeks": "A cada 4 semanas", "On-demand": "Sob demanda", "Financial Engine": "Motor Financeiro", "Revenue, costs, margin, receivables, and forecast": "Receita, custos, margem, recebíveis e previsão", "Financial Intelligence": "Inteligência Financeira", "Revenue vs Costs": "Receita vs Custos", "Cash Flow": "Fluxo de Caixa", "Expense Breakdown": "Breakdown de Despesas", "Financial Consultant": "Consultor Financeiro", "Manual Expenses": "Despesas Manuais", "Expense Types": "Tipos de Despesa", "Invoice Details": "Detalhes da Invoice", "Due Date": "Vencimento", "Payment Method": "Método de Pagamento", "Amount": "Valor", "Description": "Descrição", "Draft": "Rascunho", "Sent": "Enviado", "Overdue": "Vencido", "Print / PDF": "Imprimir / PDF", "Save Invoice": "Salvar Invoice", "Business Consultant": "Consultor de Negócio", "Business Rules": "Regras do Negócio", "Invoice Business Info": "Informações da Empresa para Invoice", "Default Commission %": "Comissão Padrão %", "Suggested Mão de obra": "Mão de obra sugerida", "Default Extra Price": "Preço Padrão de Extra", "Language / Idioma": "Idioma / Language", "Business Name": "Nome da Empresa", "Service Area / Address": "Área de Serviço / Endereço", "No clients found.": "Nenhum cliente encontrado.", "No jobs found.": "Nenhum job encontrado.", "No invoices yet.": "Nenhuma invoice ainda.", "No expenses for this month.": "Nenhuma despesa neste mês.", "No expense types yet.": "Nenhum tipo de despesa ainda."}, "en": {"Dashboard": "Dashboard", "Clientes": "Clients", "Jobs": "Jobs", "Agenda": "Schedule", "Financeiro": "Financial", "Invoices": "Invoices", "Relatórios": "Reports", "Configurações": "Settings", "Principal": "Principal", "Sistema": "Sistema", "Novo Job": "New Job", "+ Novo Job": "+ New Job", "+ Adicionar Job": "+ Add Job", "+ Adicionar Cliente": "+ Add Client", "+ Criar Invoice": "+ Create Invoice", "+ Despesa": "+ Expense", "+ Tipo de Despesa": "+ Expense Type", "Visão executiva — saúde financeira e operacional": "Visão executiva — saúde financeira e operacional", "Caixa do mês": "Caixa do mês", "Custos do mês": "Custos do mês", "Agenda de hoje": "Agenda de hoje", "Cobranças vencidas": "Cobranças vencidas", "Jobs executados e não pagos": "Jobs executados e não pagos", "Receita · Custos · Lucro": "Receita · Custos · Lucro", "Por semana — mês selecionado": "Por semana — mês selecionado", "Despesas por categoria": "Despesas por categoria", "Clientes em risco": "Clientes em risco", "Recorrentes sem limpeza há 28+ dias": "Recorrentes sem limpeza há 28+ dias", "Receita recebida": "Receita recebida", "Lucro líquido": "Lucro líquido", "Margem líquida": "Margem líquida", "Faturamento planejado": "Faturamento planejado", "Custo total": "Custo total", "Índice de custo": "Índice de custo", "Mão de obra": "Mão de obra", "Buscar por nome, telefone, endereço…": "Search by name, phone, address…", "Buscar job, cliente, serviço…": "Search job, client, service…", "Buscar cliente…": "Search client…", "Todos os status": "All status", "Todos os pagamentos": "All payments", "Todos os tipos": "All types", "Todos os relatórios": "All Reports", "Todas as prioridades": "All priorities", "Ativo": "Active", "Recorrente": "Recurring", "Inativo": "Inactive", "Agendado": "Scheduled", "Concluído": "Completed", "Cancelado": "Cancelled", "Pago": "Paid", "Pagamento pendente": "Pending Payment", "Editar": "Edit", "Deletar": "Delete", "Fechar": "Close", "Salvar": "Save", "Salvar Job": "Save Job", "Salvar Cliente": "Save Client", "Salvar Despesa": "Save Expense", "Salvar Tipo": "Save Type", "Criar Invoice": "Create Invoice", "Google Calendar":"Google Calendar", "GCal":"GCal", "Duplicar": "Duplicate", "Filtrar": "Filter", "Aplicar": "Apply", "Abrir": "Open", "Cliente": "Client", "Nome": "Name", "Telefone": "Phone", "Status": "Status", "Endereço": "Address", "Quartos": "Beds", "Banheiros": "Baths", "Tamanho": "Size", "Frequência": "Frequency", "Preço Padrão": "Default Price", "Tipo de Cliente": "Client Tag", "Origem": "Source", "Notas": "Notes", "Contato": "Contact", "Casa": "Home", "Tipo": "Type", "Padrão": "Default", "Última / Próxima": "Last / Next", "Ações": "Actions", "Data": "Date", "Horário": "Time", "Serviço": "Service", "Receita": "Revenue", "Lucro": "Profit", "Preço": "Price", "Modelo de Receita": "Revenue Model", "Comissão %": "Commission %", "Pagamento": "Payment", "Valor Pago": "Paid Amount", "Método": "Method", "Repetir até": "Repeat Until", "Receita Total": "Full Revenue", "Commission Only / Desconto Agência": "Commission Only / Agency Discount", "Repasse / % Empresa": "Pass-through / Company %", "Limpeza Standard": "Standard Cleaning", "Limpeza Profunda": "Deep Cleaning", "Serviço Extra": "Extra Service", "Uma vez": "One-time", "Semanal": "Weekly", "Quinzenal": "Bi-weekly", "Mensal": "Monthly", "A cada 4 semanas": "Every 4 weeks", "Sob demanda": "On-demand", "Motor Financeiro": "Financial Engine", "Receita, custos, margem, recebíveis e previsão": "Revenue, costs, margin, receivables, and forecast", "Inteligência Financeira": "Financial Intelligence", "Receita vs Custos": "Revenue vs Costs", "Fluxo de Caixa": "Cash Flow", "Breakdown de Despesas": "Expense Breakdown", "Consultor Financeiro": "Financial Consultant", "Despesas Manuais": "Manual Expenses", "Tipos de Despesa": "Expense Types", "Detalhes da Invoice": "Invoice Details", "Vencimento": "Due Date", "Método de Pagamento": "Payment Method", "Valor": "Amount", "Descrição": "Description", "Rascunho": "Draft", "Enviado": "Sent", "Vencido": "Overdue", "Imprimir / PDF": "Print / PDF", "Salvar Invoice": "Save Invoice", "Consultor de Negócio": "Business Consultant", "Regras do Negócio": "Business Rules", "Informações da Empresa para Invoice": "Invoice Business Info", "Comissão Padrão %": "Default Commission %", "Mão de obra sugerida": "Suggested Mão de obra", "Preço Padrão de Extra": "Default Extra Price", "Idioma / Language": "Language / Idioma", "Nome da Empresa": "Business Name", "Área de Serviço / Endereço": "Service Area / Address", "Nenhum cliente encontrado.": "No clients found.", "Nenhum job encontrado.": "No jobs found.", "Nenhuma invoice ainda.": "No invoices yet.", "Nenhuma despesa neste mês.": "No expenses for this month.", "Nenhum tipo de despesa ainda.": "No expense types yet.", "Clients": "Clients", "Schedule": "Schedule", "Financial": "Financial", "Reports": "Reports", "Settings": "Settings", "Main": "Main", "System": "System", "New Job": "New Job", "+ New Job": "+ New Job", "+ Add Job": "+ Add Job", "+ Add Client": "+ Add Client", "+ Create Invoice": "+ Create Invoice", "+ Expense": "+ Expense", "+ Expense Type": "+ Expense Type", "Executive overview — financial and operational health": "Executive overview — financial and operational health", "Monthly Cash": "Monthly Cash", "Monthly Costs": "Monthly Costs", "Today's Schedule": "Today's Schedule", "Overdue Collections": "Overdue Collections", "Completed jobs not paid": "Completed jobs not paid", "Revenue · Costs · Profit": "Revenue · Costs · Profit", "By week — selected month": "By week — selected month", "Expenses by Category": "Expenses by Category", "Clients at Risk": "Clients at Risk", "Recurring clients without cleaning for 28+ days": "Recurring clients without cleaning for 28+ days", "Revenue Received": "Revenue Received", "Net Profit": "Net Profit", "Net Margin": "Net Margin", "Planned Revenue": "Planned Revenue", "Total Cost": "Total Cost", "Cost Ratio": "Cost Ratio", "Labor": "Labor", "Search by name, phone, address…": "Search by name, phone, address…", "Search job, client, service…": "Search job, client, service…", "Search client…": "Search client…", "All status": "All status", "All payments": "All payments", "All types": "All types", "All Reports": "All Reports", "All priorities": "All priorities", "Active": "Active", "Recurring": "Recurring", "Inactive": "Inactive", "Scheduled": "Scheduled", "Completed": "Completed", "Cancelled": "Cancelled", "Paid": "Paid", "Pending Payment": "Pending Payment", "Edit": "Edit", "Delete": "Delete", "Close": "Close", "Save": "Save", "Save Job": "Save Job", "Save Client": "Save Client", "Save Expense": "Save Expense", "Save Type": "Save Type", "Create Invoice": "Create Invoice", "Duplicate": "Duplicate", "Filter": "Filter", "Apply": "Apply", "Open": "Open", "Client": "Client", "Name": "Name", "Phone": "Phone", "Address": "Address", "Beds": "Beds", "Baths": "Baths", "Size": "Size", "Frequency": "Frequency", "Default Price": "Default Price", "Client Tag": "Client Tag", "Source": "Source", "Notes": "Notes", "Contact": "Contact", "Home": "Home", "Type": "Type", "Default": "Default", "Last / Next": "Last / Next", "Actions": "Actions", "Date": "Date", "Time": "Time", "Service": "Service", "Revenue": "Revenue", "Profit": "Profit", "Price": "Price", "Revenue Model": "Revenue Model", "Commission %": "Commission %", "Payment": "Payment", "Paid Amount": "Paid Amount", "Method": "Method", "Repeat Until": "Repeat Until", "Full Revenue": "Full Revenue", "Commission Only / Agency Discount": "Commission Only / Agency Discount", "Pass-through / Company %": "Pass-through / Company %", "Standard Cleaning": "Standard Cleaning", "Deep Cleaning": "Deep Cleaning", "Extra Service": "Extra Service", "One-time": "One-time", "Weekly": "Weekly", "Bi-weekly": "Bi-weekly", "Monthly": "Monthly", "Every 4 weeks": "Every 4 weeks", "On-demand": "On-demand", "Financial Engine": "Financial Engine", "Revenue, costs, margin, receivables, and forecast": "Revenue, costs, margin, receivables, and forecast", "Financial Intelligence": "Financial Intelligence", "Revenue vs Costs": "Revenue vs Costs", "Cash Flow": "Cash Flow", "Expense Breakdown": "Expense Breakdown", "Financial Consultant": "Financial Consultant", "Manual Expenses": "Manual Expenses", "Expense Types": "Expense Types", "Invoice Details": "Invoice Details", "Due Date": "Due Date", "Payment Method": "Payment Method", "Amount": "Amount", "Description": "Description", "Draft": "Draft", "Sent": "Sent", "Overdue": "Overdue", "Print / PDF": "Print / PDF", "Save Invoice": "Save Invoice", "Business Consultant": "Business Consultant", "Business Rules": "Business Rules", "Invoice Business Info": "Invoice Business Info", "Default Commission %": "Default Commission %", "Suggested Mão de obra": "Suggested Mão de obra", "Default Extra Price": "Default Extra Price", "Language / Idioma": "Language / Idioma", "Business Name": "Business Name", "Service Area / Address": "Service Area / Address", "No clients found.": "No clients found.", "No jobs found.": "No jobs found.", "No invoices yet.": "No invoices yet.", "No expenses for this month.": "No expenses for this month.", "No expense types yet.": "No expense types yet."}};
+function normalizeTextForI18n(text){return String(text||'').replace(/\s+/g,' ').trim();}
+function translateText(text){
+  const lang=state?.settings?.language||'pt';
+  const dict=I18N[lang]||I18N.pt;
+  const key=normalizeTextForI18n(text);
+  return dict[key] || text;
+}
+function applyLanguage(){
+  const lang=state?.settings?.language||'pt';
+  document.documentElement.lang=lang==='en'?'en':'pt-BR';
+  const skipTags=new Set(['SCRIPT','STYLE','TEXTAREA']);
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{
+    acceptNode(node){
+      if(!node.nodeValue.trim())return NodeFilter.FILTER_REJECT;
+      if(skipTags.has(node.parentElement?.tagName))return NodeFilter.FILTER_REJECT;
+      if(node.parentElement?.tagName==='INPUT')return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  const nodes=[];
+  while(walker.nextNode())nodes.push(walker.currentNode);
+  nodes.forEach(node=>{
+    const original=node.nodeValue;
+    const leading=original.match(/^\s*/)?.[0]||'';
+    const trailing=original.match(/\s*$/)?.[0]||'';
+    const translated=translateText(original);
+    if(translated!==original)node.nodeValue=leading+translated+trailing;
+  });
+  document.querySelectorAll('input[placeholder]').forEach(el=>{el.placeholder=translateText(el.placeholder);});
+  document.querySelectorAll('option').forEach(opt=>{opt.textContent=translateText(opt.textContent);});
+}
+
+renderAll();
+</script>
+</body>
+</html>
